@@ -1,0 +1,24 @@
+{
+ "brand": "Parts Desk (demo)",
+ "networks": [
+  {
+   "name": "parts_desk",
+   "front_man": "parts_desk",
+   "hocon": "./parts_desk.network.json",
+   "description": "Says whether a part is in stock. Made-up demo site."
+  }
+ ],
+ "llm_router": {
+  "base_url": "browser://mock",
+  "mock": true
+ },
+ "allowed_peers": [],
+ "peer_policy": {
+  "mode": "closed",
+  "deny_origins": []
+ },
+ "deployment": {
+  "mode": "static",
+  "self_contained_runtime": true
+ }
+}

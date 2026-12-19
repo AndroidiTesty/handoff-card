@@ -1,0 +1,29 @@
+{
+ "hc": "0.1",
+ "requests": [
+  {
+   "hc": "0.1",
+   "purpose": "Advise whether a phone repair is worth it",
+   "wants": [
+    {
+     "field": "fault",
+     "why": "to judge the repair"
+    },
+    {
+     "field": "tried",
+     "why": "to skip steps you already did"
+    }
+   ],
+   "optional": [
+    {
+     "field": "goal"
+    },
+    {
+     "field": "device"
+    }
+   ],
+   "returns": "answer",
+   "network": "http://127.0.0.3:8703/repair_advice"
+  }
+ ]
+}

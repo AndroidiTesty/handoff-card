@@ -1,0 +1,28 @@
+{
+ "llm_config": {
+  "model_name": "anthropic/claude-haiku-5-5"
+ },
+ "max_steps": 4,
+ "tools": [
+  {
+   "name": "parts_desk",
+   "function": {
+    "description": "Says whether a part is in stock.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "request": {
+       "type": "string",
+       "description": "The part."
+      }
+     },
+     "required": [
+      "request"
+     ]
+    }
+   },
+   "instructions": "Say whether the part is in stock.",
+   "tools": []
+  }
+ ]
+}

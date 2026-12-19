@@ -1,0 +1,45 @@
+{
+  "brand": "Handoff Card",
+  "networks": [
+    {
+      "name": "handoff_case",
+      "front_man": "case_assistant",
+      "hocon": "./case.network.json",
+      "description": "Your case assistant on your own card host: hands your case to other sites' agents with only the card lines you choose.",
+      "tags": ["agentified-website", "handoff-card-host"],
+      "sample_queries": [
+        "Ask the repair advice desk whether my phone is worth repairing.",
+        "Which lines of my card would the advice desk get?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://mock",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.3:8703"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the holder agrees, and sends them only card lines the holder ticks."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": ["read_card", "propose_rows"]
+  },
+  "handoff": {
+    "hc": "0.1",
+    "role": "card-host"
+  }
+}

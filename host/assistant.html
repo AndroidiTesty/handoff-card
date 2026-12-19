@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case assistant · Handoff Card</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/assistant.css">
+<script type="module" src="/assistant.js"></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Case assistant</h1>
+    <span class="origin" id="host-origin"></span>
+    <span class="badge" id="mode">scripted demo, no model</span>
+    <a href="/">My card</a>
+  </header>
+  <div class="errors" id="errors" role="alert"></div>
+  <section class="panel">
+    <p class="hint">Peer binding: this assistant runs in your browser on your card host and can hand your case to another site's agents. Before anything leaves, you pick the card lines; the text that goes out is composed by code from those lines only. The answer comes back to your card word for word, with the site's address.</p>
+    <p id="assistant-status" role="status">Connecting the assistant&hellip;</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+  <dialog class="hc" id="hc-dialog"><div id="hc-box"></div></dialog>
+</main>
+</body>
+</html>

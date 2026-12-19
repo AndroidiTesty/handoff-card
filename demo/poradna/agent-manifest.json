@@ -1,0 +1,53 @@
+{
+ "brand": "Second Opinion Repair Advice (demo)",
+ "networks": [
+  {
+   "name": "repair_advice",
+   "front_man": "repair_advice",
+   "hocon": "./repair_advice.network.json",
+   "description": "Advises whether a phone repair is worth it. Made-up demo site.",
+   "tags": [
+    "agentified-website"
+   ],
+   "handoff": {
+    "hc": "0.1",
+    "purpose": "Advise whether a phone repair is worth it",
+    "wants": [
+     {
+      "field": "fault",
+      "why": "to judge the repair"
+     },
+     {
+      "field": "tried",
+      "why": "to skip steps you already did"
+     }
+    ],
+    "optional": [
+     {
+      "field": "goal"
+     },
+     {
+      "field": "device"
+     }
+    ],
+    "returns": "answer"
+   }
+  }
+ ],
+ "llm_router": {
+  "base_url": "browser://mock",
+  "mock": true,
+  "byok_router": "https://api.otari.ai/api/v1"
+ },
+ "allowed_peers": [
+  "http://127.0.0.4:8704"
+ ],
+ "peer_policy": {
+  "mode": "closed",
+  "deny_origins": []
+ },
+ "deployment": {
+  "mode": "static",
+  "self_contained_runtime": true
+ }
+}
