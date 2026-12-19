@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 sys.modules.pop("serve", None)
 import serve  # noqa: E402
 
-H, S, P, D = (serve.ORIGIN[k] for k in "HSPD")
+H, S, P, D, G = (serve.ORIGIN[k] for k in "HSPDG")
 SHOTS = ROOT / "docs" / "shots"
 CONTACT = "Alex Doe, +1 555 0100"
 PLACE = "12 Example Street, Springfield"
@@ -42,7 +42,7 @@ def main():
         browser_name = sys.argv[sys.argv.index("--browser") + 1]
     headless = "--headful" not in sys.argv
     phone = "--phone" in sys.argv
-    servers = serve.start(list("HSPD"))
+    servers = serve.start(list("HSPDG"))
     try:
         with sync_playwright() as pw:
             launch = {"headless": headless, **REAL}
@@ -125,6 +125,7 @@ def main():
             pboxes = asst.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")
             dialog_text = asst.inner_text("#hc-box")
             check("HC-11 model's proposal of the locked contact line is dropped and shown as dropped", "r5 (locked)" in dialog_text, dialog_text)
+            check("the site's reason (why) is shown next to the line it asks for", "to judge the repair" in dialog_text, dialog_text[:300])
             shot(asst, f"08_peer_consent{sfx}.png", full=False)
             asst.click("#hc-share")
             asst.wait_for_selector("#hc-add", timeout=30000)
@@ -150,7 +151,7 @@ def main():
             card.wait_for_selector("#saw .saw-origin")
             last = card.locator("#rows tbody tr").last.inner_text()
             check("HC-13 peer answer stored verbatim with origin P", peer_answer.strip()[:60] in last and P in last, last[:300])
-            saw = card.inner_text("#saw")
+            saw = card.eval_on_selector("#saw", "e => e.textContent")  # the exact text sits behind "Exact text that left the card"
             check("HC-5 what P saw: the composed text, fingerprint matches", P in saw and req_text.splitlines()[0] in saw, None)
             shot(card, f"11_card_after_peer{sfx}.png")
 
@@ -186,6 +187,54 @@ def main():
                 except Exception:
                     rendered = False
             check("HC-17 bridge refuses to render inside a frame", not rendered)
+
+            # 8. A site we did not write: the organiser's guesthouse example plus one <script> line
+            card.bring_to_front()
+            for field, text in (("time", "2 to 4 January, 2 adults"), ("goal", "A quiet room; we arrive after 22:00")):
+                card.select_option("#add-field", field)
+                card.fill("#add-text", text)
+                card.click("#add-form button[type=submit]")
+                card.wait_for_function("t => document.querySelector('#rows').innerText.includes(t)", arg=text)
+            gh = ctx.new_page()
+            gh.goto(G + "/")
+            gh.wait_for_selector(".handoff-card button", timeout=15000)
+            gh.locator(".handoff-card").scroll_into_view_if_needed()
+            shot(gh, f"g1_guesthouse_button{sfx}.png", full=False)
+            with ctx.expect_page() as pop_info:
+                gh.click(".handoff-card button")
+            gb = pop_info.value
+            gb.wait_for_selector("#hc-share")
+            check("guesthouse (organiser's example, one line added): consent names its origin and purpose",
+                  gb.inner_text("#hc-origin") == G and "Find a room for your stay" in gb.inner_text("#hc-purpose"))
+            gboxes = {x["id"]: x for x in gb.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, field: e.closest('li').querySelector('.f').textContent, checked: e.checked}))")}
+            check("guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered",
+                  sorted(x["field"] for x in gboxes.values()) == ["goal", "goal", "time"]
+                  and all(x["checked"] == (x["field"] == "time") for x in gboxes.values()), gboxes)
+            shot(gb, f"g2_guesthouse_consent{sfx}.png")
+            gb.click("#hc-share")
+            gh.wait_for_function("document.querySelector('.handoff-card [role=status]').textContent.includes('Received 1 line')")
+            check("guesthouse page received exactly the one line ticked", True)
+            gh.locator(".handoff-card").scroll_into_view_if_needed()
+            shot(gh, f"g3_guesthouse_received{sfx}.png", full=False)
+            gb.close(); gh.close()
+
+            # 9. A first visitor with no card: the consent window offers a card instead of a dead end (Z3)
+            ctx2 = b.new_context(**ctx_opts)
+            s2 = ctx2.new_page()
+            s2.goto(S + "/")
+            s2.wait_for_selector(".handoff-card button")
+            with ctx2.expect_page() as pop_info:
+                s2.click(".handoff-card button")
+            e2 = pop_info.value
+            e2.wait_for_selector("#hc-load-demo")
+            check("no card yet: the window offers the demo case or a new card, and says nothing was sent",
+                  e2.locator("#hc-own-card").count() == 1 and "Nothing has been sent" in e2.inner_text("#box"))
+            shot(e2, f"z3_no_card{sfx}.png")
+            e2.click("#hc-load-demo")
+            e2.wait_for_selector("#hc-share")
+            check("after loading the demo case the same request is shown again", "Estimate labour cost" in e2.inner_text("#hc-purpose"))
+            e2.click("#hc-decline")
+            ctx2.close()
             b.close()
     finally:
         for s in servers:

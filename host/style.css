@@ -59,3 +59,9 @@ pre.sent { white-space: pre-wrap; word-break: break-word; background: var(--bg);
 .consent label.opt { display: block; margin: 8px 0; font-size: 14px; }
 dialog.hc { max-height: calc(100vh - 32px); overflow: auto; max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 16px 18px; }
 dialog.hc::backdrop { background: rgba(10, 14, 20, .55); }
+
+.intro h2 { margin-top: 0; }
+.saw-lines { margin: 4px 0; padding-left: 18px; }
+.saw-lines .f, .consent .f { font-family: var(--mono); }
+details.exact summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+.consent .why { font-size: 12px; }

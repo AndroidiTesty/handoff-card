@@ -1,6 +1,6 @@
 // Card page of the card host: rows, locks (only here, HC-4), add, delete, export/import
 // (HC-20) and "what each site saw" (HC-5).
-import { appendRow, deleteRow, setLock, LOCK_BY_DEFAULT } from "/lib/card.js";
+import { appendRow, deleteRow, setLock, createCard, LOCK_BY_DEFAULT } from "/lib/card.js";
 import { exportCard, importCard } from "/lib/exchange.js";
 import { whatEachSiteSaw, looksLikeContact } from "/lib/consent.js";
 import { demoCard } from "/lib/demo.js";
@@ -36,9 +36,10 @@ function render() {
   $("#card-title").textContent = card ? card.title || card.id : "";
   if (!card) { $("#saw").replaceChildren(); return; }
   $("#rows tbody").replaceChildren(...card.rows.map(r => {
-    const lock = el("button", { class: "small", "data-lock": r.id, disabled: !!r.deleted,
-      title: r.lock ? "Unlock: this line could then be offered to sites" : "Lock: this line will never leave the card",
-      onclick: () => act(() => setLock(card, r.id, !r.lock).then(save)) }, r.lock ? "🔒 locked" : "unlocked");
+    const lock = el("span", {}, r.lock ? el("span", { class: "badge lock" }, "🔒 locked") : null, " ",
+      el("button", { class: "small", "data-lock": r.id, disabled: !!r.deleted,
+        title: r.lock ? "Unlock: this line could then be offered to sites, still only when you tick it" : "Lock: this line will never leave the card",
+        onclick: () => act(() => setLock(card, r.id, !r.lock).then(save)) }, r.lock ? "Unlock" : "Lock"));
     const del = el("button", { class: "small", "data-del": r.id, disabled: !!r.deleted,
       onclick: () => act(async () => { if (confirm(`Delete line ${r.id}? Its text is removed; its fingerprint stays.`)) await save(await deleteRow(card, r.id)); }) }, "delete");
     return el("tr", { class: [r.lock ? "locked" : "", r.deleted ? "deleted" : ""].join(" "), "data-row": r.id },
@@ -48,10 +49,11 @@ function render() {
       el("td", { class: "from" }, issuerLabel(r), el("div", { class: "mono" }, r.issued)),
       el("td", {}, lock), el("td", {}, del));
   }));
-  whatEachSiteSaw(card).then(saw => renderSaw($("#saw"), saw));
+  whatEachSiteSaw(card).then(saw => renderSaw($("#saw"), saw, card));
 }
 
 $("#load-demo").addEventListener("click", () => act(async () => save(await demoCard())));
+$("#new-card").addEventListener("click", () => act(async () => { await save(createCard({ title: "My case" })); $("#add-text").focus(); }));
 
 $("#add-text").addEventListener("input", e => { $("#add-warn").hidden = !looksLikeContact(e.target.value) || LOCK_BY_DEFAULT.includes($("#add-field").value); });
 $("#add-form").addEventListener("submit", e => {

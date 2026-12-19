@@ -58,29 +58,33 @@
   },
   "HC-3/HC-13 answer row verbatim, written by S": {
    "ok": true,
-   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T22:07:35Z\n\tunlocked\tdelete"
+   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T22:49:54Z\n\tLock\tdelete"
   },
   "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
    "ok": true,
-   "detail": "http://127.0.0.2:8702\n2026-12-19T22:07:35Z · allow · embed · request cQMGPo5oVcIQhEamTMMyBA\n[{\"field\":\"device\",\"text\":\"Acme Phone 7\"},{\"field\":\"fault\",\"text\":\"Touch does not respond in the bottom third of the screen.\"},{\"field\":\"tried\",\"text\":\"Restart; safe mode; screen protector removed.\"}]\n✓ matches the fingerprint logged when it was sent"
+   "detail": "http://127.0.0.2:8702\n19. 12. 2026 23:49 · you shared 3 lines on its page\nIt said why: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked)\n✓ matches the fingerprint logged when it was sent\nExac"
   },
   "peer: contact consent names origin P before any card line": {
    "ok": true
   },
   "HC-11 model's proposal of the locked contact line is dropped and shown as dropped": {
    "ok": true,
-   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nOnly the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember for http://127.0.0.3:8703 until I close this window (locks still apply)\nShare selected lines\nDon't share"
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\nThe site says why: to judge the repair\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\nThe site says why: to skip steps you already did\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nOnly the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember these lines for http://127.0.0.3:8703 until I close this window (a new line or a new kind of line asks again; locks still apply)\nShare selected lines\nDon't share"
+  },
+  "the site's reason (why) is shown next to the line it asks for": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nT"
   },
   "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
    "ok": true,
-   "detail": "[Handoff Card 0.1 · request 3AVR0dFuLcGvWNEs2zjyrA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+   "detail": "[Handoff Card 0.1 · request mTYBCGAkAXBk_jaFHwiz-Q · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
   },
   "no private context handed to P": {
    "ok": true,
    "detail": [
     {
      "peerOrigin": "127.0.0.3:8703",
-     "text": "[Handoff Card 0.1 · request 3AVR0dFuLcGvWNEs2zjyrA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "text": "[Handoff Card 0.1 · request mTYBCGAkAXBk_jaFHwiz-Q · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
      "sly": []
     }
    ]
@@ -121,6 +125,38 @@
    "detail": 12907
   },
   "HC-17 bridge refuses to render inside a frame": {
+   "ok": true
+  },
+  "guesthouse (organiser's example, one line added): consent names its origin and purpose": {
+   "ok": true
+  },
+  "guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered": {
+   "ok": true,
+   "detail": {
+    "r4": {
+     "id": "r4",
+     "field": "goal",
+     "checked": false
+    },
+    "r9": {
+     "id": "r9",
+     "field": "time",
+     "checked": true
+    },
+    "r10": {
+     "id": "r10",
+     "field": "goal",
+     "checked": false
+    }
+   }
+  },
+  "guesthouse page received exactly the one line ticked": {
+   "ok": true
+  },
+  "no card yet: the window offers the demo case or a new card, and says nothing was sent": {
+   "ok": true
+  },
+  "after loading the demo case the same request is shown again": {
    "ok": true
   }
  }

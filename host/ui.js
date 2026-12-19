@@ -123,15 +123,34 @@ export function renderConfirm(box, info) {
   });
 }
 
-/** "What each site saw" (HC-5). */
-export function renderSaw(box, saw) {
+const when = iso => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return iso; } };
+
+/**
+ * "What each site saw" (HC-5): per site, each decision in plain lines, what stayed with the
+ * holder, and the exact text with its fingerprint check behind "exact text".
+ * `card` (optional) lets the panel list the lines that did not go.
+ */
+export function renderSaw(box, saw, card = null) {
   if (!saw.length) { box.replaceChildren(el("p", { class: "hint" }, "No site has asked for lines yet.")); return; }
+  const live = card ? card.rows.filter(r => !r.deleted && r.field !== "answer") : [];
   box.replaceChildren(...saw.map(({ origin, entries }) => el("div", { class: "saw-origin" },
     el("h3", {}, origin),
-    ...entries.map(e => el("div", { class: "saw-entry " + e.decision },
-      el("div", { class: "meta" }, `${e.at} · ${e.decision} · ${e.binding === "peer" ? "peer network " + (e.network || "") : "embed"} · request ${e.request}`),
-      e.rows.length
-        ? el("pre", { class: "sent", text: e.text })
-        : el("div", { class: "hint" }, "Nothing was sent."),
-      e.rows.length ? el("div", { class: "meta" }, e.verified ? "✓ matches the fingerprint logged when it was sent" : `⚠ cannot be shown in full: ${e.missing.join(", ")} deleted since`) : null)))));
+    ...entries.map(e => {
+      const sent = new Set(e.rows.map(r => r.id));
+      const stayed = live.filter(r => !sent.has(r.id) && (!e.at || r.issued <= e.at))
+        .map(r => r.field + (r.lock ? " (locked)" : " (not shared)"));
+      const how = e.binding === "peer" ? "to its agents" : "on its page";
+      const head = e.rows.length
+        ? `${when(e.at)} · you shared ${e.rows.length} line${e.rows.length === 1 ? "" : "s"} ${how}${e.decision === "partial" ? " (part of what it asked)" : ""}`
+        : `${when(e.at)} · nothing was shared`;
+      return el("div", { class: "saw-entry " + e.decision },
+        el("div", { class: "meta", title: `${e.at} · ${e.decision} · request ${e.request}` }, head),
+        e.purpose ? el("div", { class: "hint" }, "Purpose, in its words: ", el("span", { text: e.purpose })) : null,
+        e.rows.length ? el("ul", { class: "saw-lines" }, e.rows.map(r => el("li", {}, el("span", { class: "f" }, r.field + ": "), el("span", { text: r.text })))) : null,
+        stayed.length ? el("div", { class: "hint stayed" }, "Stayed with you: " + stayed.join(", ")) : null,
+        e.rows.length ? el("div", { class: "meta" }, e.verified ? "✓ matches the fingerprint logged when it was sent" : `⚠ cannot be shown in full: ${e.missing.join(", ")} deleted since`) : null,
+        e.rows.length ? el("details", { class: "exact" }, el("summary", {}, "Exact text that left the card"),
+          el("pre", { class: "sent", text: e.text }),
+          el("div", { class: "meta mono" }, `request ${e.request}${e.network ? " · network " + e.network : ""}`)) : null);
+    }))));
 }
