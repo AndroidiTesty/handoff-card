@@ -7,6 +7,8 @@
   H2 second card host http://127.0.0.5:8705   host/ again    (the holder may choose another card host, SPEC §7.2)
   X  broken site      http://127.0.0.6:8706   demo/rozbity/  (made non-conforming on purpose: negative test of hc_test.py)
   N  no card          http://127.0.0.7:8707   demo/bez_karty/ (a site that has not adopted Handoff Card)
+  G  guesthouse       http://127.0.0.10:8710  adopters/tidewhistle_guesthouse/ (the organiser's example site, which we did
+                                              not write, plus one <script> line and /.well-known/handoff-card.json)
 Different loopback addresses, so they are different *sites* and storage partitioning applies.
 Headers: H and H2 send CSP frame-ancestors 'none' and no COOP (HC-17, N5); S sends
 COOP same-origin-allow-popups (compatible, N5); every site sends CORS for its public JSON files.
@@ -29,6 +31,7 @@ SITES = {
     "H2": ("127.0.0.5", 8705, ROOT / "host"),
     "X": ("127.0.0.6", 8706, ROOT / "demo" / "rozbity"),
     "N": ("127.0.0.7", 8707, ROOT / "demo" / "bez_karty"),
+    "G": ("127.0.0.10", 8710, ROOT / "adopters" / "tidewhistle_guesthouse"),
 }
 HOSTS = ("H", "H2")
 DEMO = ("S", "P", "D")

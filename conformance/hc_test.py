@@ -313,6 +313,11 @@ class Case:
             {"field": "place", "text": f"{self.canary['place']} 12 Example Street", "lock": True},
             {"field": "x-colour", "text": f"{self.canary['unasked']} blue", "extra": {"x-note": "kept"}},
             {"field": "answer", "text": self.inject, "issuer": {"kind": "site", "origin": "https://earlier-site.example", "tool": "x"}},
+            # one line for each other 0.1 field, so a site that asks for any of them gets a line back
+            {"field": "item", "text": "hc_test item line"},
+            {"field": "goal", "text": "hc_test goal line"},
+            {"field": "time", "text": "hc_test time line"},
+            {"field": "note", "text": "hc_test note line"},
         ]
         self.card = build_card(self.rows, {"x-test": {"kept": True}})
 
@@ -838,12 +843,15 @@ def test_site(ctx, res, origin, wk, case, tmp, log, browser_ok=True):
     time.sleep(0.8)
     if shown:
         br.click("#hc-share")
-    wait(page, "() => JSON.stringify(window.__hcRows || []).includes('Acme Phone 7')", 8)
-    rows_ev = json.dumps(page.evaluate("() => window.__hcRows"))
+    # the line(s) the card host should hand back for what this page asks
+    asked = [f for f in comp["wants"].split(",") if f]
+    expect = [r["text"] for r in case.rows if r["field"] in asked and not r.get("lock")] or ["Acme Phone 7"]
+    wait(page, "t => JSON.stringify(window.__hcRows || []).includes(t)", 8, expect[0])
+    rows_ev = json.dumps(page.evaluate("() => window.__hcRows"), ensure_ascii=False)
     seen_text = text_of(page, "body")
     res.add(16, forged not in rows_ev and forged not in seen_text, "a response posted from another origin is ignored")
     res.add(19, major not in rows_ev and major not in seen_text, "a response with an unknown major version is ignored")
-    res.add(16, "Acme Phone 7" in rows_ev, "the genuine response from the card host is accepted")
+    res.add(16, expect[0] in rows_ev, "the genuine response from the card host is accepted")
     # opaque origin: the same component inside a sandboxed frame must not hand out a request
     sb_dir = SERVE_DIR / "sandbox.html"
     sb_dir.write_text(sandbox_page(comp["src"]), encoding="utf-8")

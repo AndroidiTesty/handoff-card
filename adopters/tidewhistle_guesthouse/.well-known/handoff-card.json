@@ -1,0 +1,9 @@
+{
+  "hc": "0.1",
+  "requests": [
+    { "hc": "0.1", "purpose": "Find a room for your stay",
+      "wants": [ { "field": "time", "why": "to search the dates" } ],
+      "optional": [ { "field": "goal", "why": "to suggest a room" }, { "field": "note" } ] }
+  ],
+  "card_host": { "default": "http://127.0.0.1:8701", "holder_may_choose": true }
+}
