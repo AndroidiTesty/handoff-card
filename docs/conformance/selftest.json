@@ -35,6 +35,14 @@
    "summary": "roles RS · core yes · 0.1 yes · 2 pass, 0 fail, 3 n/a of 5"
   },
   {
+   "site": "G",
+   "url": "http://127.0.0.10:8710",
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "summary": "roles RS · core yes · 0.1 yes · 5 pass, 0 fail, 0 n/a of 5"
+  },
+  {
    "site": "N",
    "url": "http://127.0.0.7:8707",
    "exit": 2,

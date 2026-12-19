@@ -147,8 +147,11 @@ def main():
                 s2.click(".handoff-card button")
             br2 = pi.value
             br2.wait_for_load_state()
+            # H2 has no card: its window offers one (Z3); the holder says no, and the site gets "none"
+            br2.wait_for_selector("#hc-load-demo", timeout=15000)
+            br2.click("#hc-decline")
             s2.wait_for_selector("#result:not([hidden])", timeout=15000)
-            check("S: holder switched to card host H2; the window opened on H2, which has no card, so nothing was shared",
+            check("S: holder switched to card host H2; the window opened on H2, which has no card, offered one; declined, nothing was shared",
                   br2.url.startswith(H2 + "/hc/0.1/bridge.html") and "Nothing was shared" in s2.inner_text("#got"), br2.url)
             br2.close()
             s2.reload()

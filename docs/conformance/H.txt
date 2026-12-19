@@ -8,7 +8,7 @@ HC-5 * PASS Disclosure log and "what each site saw" — a log entry for every de
 HC-6   PASS Request has purpose; shown with origin before release — consent shows the requesting origin from the browser and the purpose
 HC-7   PASS No field enumeration; decline and none look the same — a line the site did not ask for is not offered; "nothing matching" and "declined" give the same message
 HC-8   PASS Per-row consent with exact text; locked not selectable — wants preselected, optional not, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable
-HC-9 * PASS Grant is per request and destination — a new request id from the same origin gets a new dialog; rows are not released again without it; a second hand-off to the same network needs a new grant
+HC-9 * PASS Grant is per request and destination — a new request id from the same origin gets a new dialog; rows are not released again without it; after "remember", a request for a new field opens the dialog; nothing is released before it; a second hand-off to the same network needs a new grant
 HC-10* PASS Outgoing request assembled by code from granted rows only — response carries exactly the granted rows' field and text; peer request text = template header + granted rows verbatim
 HC-11  PASS Model proposes ids only; its words never leave — the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, other proposed lines not preselected
 HC-12  PASS handoff private-context field only granted rows — no private context handed to the peer
@@ -17,7 +17,7 @@ HC-14  PASS Holder confirms site rows; sites cannot edit rows — confirmation s
 HC-15  PASS Unknown append outcome shown, not retried — window closed during an append: outcome 'unknown' shown, not retried
 HC-16  PASS Exact target origin; event.origin checked; opaque refused — window opened for another origin: nothing delivered to us, our request ignored; opaque requesting origin ("null") refused with a visible error
 HC-17  PASS Consent pages not frameable — frame-ancestors 'none' on bridge and card page; framed bridge does not render
-HC-18  PASS Fresh request id; reuse and foreign appends rejected — reused id and too-short id get no dialog and no rows; append for a request never opened is refused
+HC-18  PASS Fresh request id; reuse and foreign appends rejected — reused id and too-short id get no dialog and no rows; append for a request never opened is refused; an answer to a request that released nothing is refused
 HC-19* PASS Unknown fields kept; unknown major, bad card, bad hash: fail closed — unknown card and row members kept through import/export; unknown major version and malformed request: no dialog, no rows, visible error; unknown members kept after the card was rewritten; bad hash and unknown major version fail closed: nothing imported, error shown
 HC-20  PASS Export full card; import verifies chain — valid card imported; export is the full card including the log; import of a card with a changed text or a broken chain refused with a visible error
 HC-21  PASS Rows rendered as text, quoted for models, cannot steer grants — an injected row is shown as text: no element made from it, no script ran; card lines given to the model are quoted as data with their source; an injected line asking to send the contact line did not select it

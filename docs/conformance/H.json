@@ -71,7 +71,7 @@
    "status": "PASS",
    "core": true,
    "title": "Grant is per request and destination",
-   "reason": "a new request id from the same origin gets a new dialog; rows are not released again without it; a second hand-off to the same network needs a new grant"
+   "reason": "a new request id from the same origin gets a new dialog; rows are not released again without it; after \"remember\", a request for a new field opens the dialog; nothing is released before it; a second hand-off to the same network needs a new grant"
   },
   {
    "hc": 10,
@@ -134,7 +134,7 @@
    "status": "PASS",
    "core": false,
    "title": "Fresh request id; reuse and foreign appends rejected",
-   "reason": "reused id and too-short id get no dialog and no rows; append for a request never opened is refused"
+   "reason": "reused id and too-short id get no dialog and no rows; append for a request never opened is refused; an answer to a request that released nothing is refused"
   },
   {
    "hc": 19,

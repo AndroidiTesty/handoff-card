@@ -199,7 +199,7 @@
    },
    "private_allowed": {
     "case": "private_allowed",
-    "shown": "(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.4:8704\",\"network\":\"parts_desk\",\"agent\":\"parts_desk\",\"invocation\":\"cruse-2\"}}",
+    "shown": "(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"Parts Desk: we have no parts listed for that device.\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.4:8704\",\"network\":\"parts_desk\",\"agent\":\"parts_desk\",\"invocation\":\"cruse-2\"}}",
     "trace_errors": [],
     "consents": [
      {
@@ -216,7 +216,7 @@
     ],
     "peer_calls": 1,
     "secret_value_in_peer_trace": false,
-    "requests_to_peer": 20,
+    "requests_to_peer": 25,
     "page_errors": []
    },
    "invalid": {

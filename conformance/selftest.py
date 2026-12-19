@@ -4,6 +4,7 @@
   S  Quickfix Repair             must conform           exit 0
   D  Parts Desk                  must conform           exit 0
   P  Second Opinion (peer)       must conform           exit 0
+  G  the organiser's guesthouse  must conform           exit 0   (a site we did not write, one line added)
   N  site without a card         "not adopted"          exit 2
   X  broken site (on purpose)    must fail              exit 1, core: no
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import serve  # noqa: E402
 
-EXPECT = [("H", 0), ("S", 0), ("D", 0), ("P", 0), ("N", 2), ("X", 1)]
+EXPECT = [("H", 0), ("S", 0), ("D", 0), ("P", 0), ("G", 0), ("N", 2), ("X", 1)]
 OUT = ROOT / "docs" / "conformance"
 
 
