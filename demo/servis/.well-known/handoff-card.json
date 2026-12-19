@@ -1,0 +1,31 @@
+{
+  "hc": "0.1",
+  "requests": [
+    {
+      "hc": "0.1",
+      "purpose": "Estimate labour cost and a repair slot for a phone",
+      "wants": [
+        {
+          "field": "device",
+          "why": "to price the job"
+        },
+        {
+          "field": "fault",
+          "why": "to pick the repair"
+        }
+      ],
+      "optional": [
+        {
+          "field": "tried",
+          "why": "to skip checks you already did"
+        },
+        {
+          "field": "contact",
+          "why": "to confirm the slot (only if you choose)"
+        }
+      ],
+      "returns": "answer"
+    }
+  ],
+  "card_host": "http://127.0.0.1:8701"
+}

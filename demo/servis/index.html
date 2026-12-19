@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickfix Repair (demo)</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1d1b16; --muted:#6b665b; --line:#e2ddd2; --accent:#7a3e12; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --ink:#ece8df; --muted:#a59f92; --line:#332f27; --accent:#e0a26b; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+  .demo { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:10px; padding:1px 8px; color:var(--muted); }
+  h1 { margin:6px 0 2px; } h1 span { color:var(--accent); }
+  section { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:16px 0; }
+  ul#got { padding-left:18px; } ul#got li { white-space:pre-wrap; }
+  pre { white-space:pre-wrap; background:transparent; border:1px dashed var(--line); padding:8px; border-radius:7px; }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="demo">demo site · made-up repair shop · origin S</span>
+  <h1>Quickfix <span>Repair</span></h1>
+  <p>Phone screen and touch repairs. Get a labour estimate and a slot without explaining your problem again.</p>
+  <section>
+    <h2>Get an estimate</h2>
+    <p class="muted">We ask your Handoff Card for the device and the fault, and if you like, what you already tried. You choose the lines in your card's own window.</p>
+    <!-- Handoff Card: the one line -->
+    <script src="http://127.0.0.1:8701/hc/0.1/handoff.js" data-purpose="Estimate labour cost and a repair slot for a phone" data-wants="device,fault" data-optional="tried,contact" async></script>
+  </section>
+  <section id="result" hidden>
+    <h2>What we received</h2>
+    <ul id="got"></ul>
+    <h2>Our answer</h2>
+    <pre id="answer"></pre>
+    <button id="save">Save this answer to my card</button> <span id="saved" class="muted"></span>
+  </section>
+  <p class="muted">This shop is a demo: the estimate is computed by a fixed table in this page, no model.</p>
+</main>
+<script src="site.js"></script>
+</body>
+</html>
