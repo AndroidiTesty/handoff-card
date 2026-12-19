@@ -1,5 +1,7 @@
 # SPEC 0.1: places where the spec and the build disagree
 
+Status: N1–N8 are in SPEC revision 0.1.1, N10–N21 in revision 0.1.2 (`../SPEC.md`, task #4271). N9 and N19 concern the test and the demo, not the SPEC text.
+
 Task #4264 (steps 1 and 3). SPEC.md is not changed here. Each note gives the conflict, the evidence, what the code does now, and suggested wording for whoever edits SPEC.
 
 ## N1 · `prev` over the whole previous row breaks on allowed changes (HC-2)
