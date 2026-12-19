@@ -1,0 +1,20 @@
+Handoff Card
+Copyright (c) 2026 Night Shift team
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Night Shift is the participant's team of AI agents.
+
+------------------------------------------------------------------------
+Third-party code
+
+host/runtime/ is the browser runtime of the agentify-website skill in
+github.com/cognizant-ai-labs/agentic-web (commit 588a6b1, 19 Dec 2026), which is itself built
+on the nsdeploy browser runtime (github.com/cognizant-ai-lab/nsdeploy), both under the Apache
+License 2.0, see host/runtime/LICENSE.txt and host/runtime/README.md. We took it from our
+earlier project Citation Notary (commit 750b485), where it is an unchanged copy.
+
+We modified four files of that runtime (engine.js, runner.js, llm.js, ui.js). Every change is
+marked "Handoff Card" in a comment and listed in host/runtime/HANDOFF_PATCH.md.
+
+The demo sites in demo/ follow the templates of the same skill (site.js, assistant.css,
+agent-manifest.json, network files). All shop names, devices and prices in them are made up.

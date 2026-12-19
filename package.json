@@ -1,10 +1,10 @@
 {
   "name": "handoff-card",
-  "version": "0.1.0-dev",
-  "description": "Handoff Card 0.1 reference implementation: data model, fingerprints, chain, export/import",
+  "version": "0.1.0",
+  "description": "Handoff Card 0.1 reference implementation: a user-held case card for the agentic web",
   "type": "module",
   "main": "src/index.js",
   "scripts": { "test": "node --test \"test/*.test.js\"" },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "private": true
 }
