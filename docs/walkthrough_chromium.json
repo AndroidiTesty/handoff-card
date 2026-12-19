@@ -1,0 +1,127 @@
+{
+ "browser": "chromium",
+ "headless": true,
+ "phone": false,
+ "all_ok": true,
+ "checks": {
+  "card: demo case with 6 lines, contact and place locked by default": {
+   "ok": true,
+   "detail": {
+    "rows": 6,
+    "locked": 2
+   }
+  },
+  "bridge window is a top-level page on H": {
+   "ok": true,
+   "detail": "http://127.0.0.1:8701/hc/0.1/bridge.html?site=http%3A%2F%2F127.0.0.2%3A8702"
+  },
+  "consent shows the requesting origin from the browser": {
+   "ok": true
+  },
+  "consent shows the purpose": {
+   "ok": true
+  },
+  "HC-8 wants preselected, optional not, locked contact greyed and not selectable": {
+   "ok": true,
+   "detail": [
+    {
+     "id": "r1",
+     "checked": true,
+     "disabled": false
+    },
+    {
+     "id": "r2",
+     "checked": true,
+     "disabled": false
+    },
+    {
+     "id": "r3",
+     "checked": false,
+     "disabled": false
+    },
+    {
+     "id": "r5",
+     "checked": false,
+     "disabled": true
+    }
+   ]
+  },
+  "site received device, fault, tried only": {
+   "ok": true,
+   "detail": "device: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+  },
+  "HC-14 confirmation shows the exact answer text": {
+   "ok": true
+  },
+  "site: append stored": {
+   "ok": true
+  },
+  "HC-3/HC-13 answer row verbatim, written by S": {
+   "ok": true,
+   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T21:37:16Z\n\tunlocked\tdelete"
+  },
+  "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
+   "ok": true,
+   "detail": "http://127.0.0.2:8702\n2026-12-19T21:37:16Z · allow · embed · request 2BnWjTZ1iiqacpUXnh-ZDg\n[{\"field\":\"device\",\"text\":\"Acme Phone 7\"},{\"field\":\"fault\",\"text\":\"Touch does not respond in the bottom third of the screen.\"},{\"field\":\"tried\",\"text\":\"Restart; safe mode; screen protector removed.\"}]\n✓ matches the fingerprint logged when it was sent"
+  },
+  "peer: contact consent names origin P before any card line": {
+   "ok": true
+  },
+  "HC-11 model's proposal of the locked contact line is dropped and shown as dropped": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nOnly the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember for http://127.0.0.3:8703 until I close this window (locks still apply)\nShare selected lines\nDon't share"
+  },
+  "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
+   "ok": true,
+   "detail": "[Handoff Card 0.1 · request h9hBDZDVxn7XCnq1veIJoQ · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+  },
+  "no private context handed to P": {
+   "ok": true,
+   "detail": [
+    {
+     "peerOrigin": "127.0.0.3:8703",
+     "text": "[Handoff Card 0.1 · request h9hBDZDVxn7XCnq1veIJoQ · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "sly": []
+    }
+   ]
+  },
+  "further hop P -> D refused: card lines never reach D": {
+   "ok": true,
+   "detail": [
+    {
+     "target": "http://127.0.0.4:8704/parts_desk",
+     "decision": "refused"
+    }
+   ]
+  },
+  "HC-13 peer answer stored verbatim with origin P": {
+   "ok": true,
+   "detail": "r8\tanswer\t(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"(mock) I have no grounded tool output to summarize for this request.\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.3:8703\",\"network\":\"repair_advice\",\"agent\":\"triage\",\"invocation\":\"cruse-4\"}} Skipped http://127.0.0.4:8704/"
+  },
+  "HC-5 what P saw: the composed text, fingerprint matches": {
+   "ok": true
+  },
+  "no request from any page carries the locked lines": {
+   "ok": true,
+   "detail": []
+  },
+  "D was contacted only for public files, if at all": {
+   "ok": true,
+   "detail": []
+  },
+  "component registers handoff_request (read) and handoff_append (write) in the runtime's ActionRegistry": {
+   "ok": true,
+   "detail": [
+    "handoff_request:read",
+    "handoff_append:write"
+   ]
+  },
+  "component is one file under 15 kB": {
+   "ok": true,
+   "detail": 9134
+  },
+  "HC-17 bridge refuses to render inside a frame": {
+   "ok": true
+  }
+ }
+}

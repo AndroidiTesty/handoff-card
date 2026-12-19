@@ -48,3 +48,35 @@ Task #4264 (steps 1 and 3). SPEC.md is not changed here. Each note gives the con
 
 ## N9 · Note for plan step 8, not the SPEC
 Playwright's default Chromium flags turn off storage partitioning and popup blocking. A conformance test run with those defaults gives false passes. Details are in `docs/probe.md`.
+
+# Steps 4-6 (task #4267): what the build does where SPEC 0.1.1 is silent or differs
+
+N1-N8 are now in SPEC 0.1.1. These notes are new; SPEC is not changed for them.
+
+## N10 · Log members that let "what each site saw" be rebuilt (HC-5)
+- HC-5 asks to show the exact text each origin received. Keeping a copy of that text in the log would keep a deleted row's text alive (HC-2 says deletion removes the content).
+- **Code:** each log entry also records `binding` (`embed` or `peer`), `purpose` (one line) and, for the peer binding, `network`. The panel rebuilds the sent text from the rows (`src/consent.js` `sentText`) and checks it against `sent_sha256`, which is the sha256 of that exact text (embed: RFC 8785 JSON of `[{field, text}]`; peer: the composed request). A row deleted since shows as `[deleted]` and the entry as not verifiable.
+- **Suggested:** name these three members in §3.4 and define `sent_sha256` as the hash of the exact outgoing text.
+
+## N11 · allow vs partial (§3.4)
+- **Code:** `allow` = every selectable row whose field the site *wants* was released; `partial` = something was released but not all of that; `decline` = nothing. Optional rows do not change the value.
+
+## N12 · Peer binding: one dialog, but contact comes before the row list (§4.2)
+- SPEC wants one dialog "Load *network* from *origin*? It will see: [rows]". The rows to offer come from the peer's `handoff` descriptor, which is in its manifest, and [AW] says consent comes before contact. Both cannot hold in one step.
+- **Code:** one dialog with two stages. Stage 1 names origin and network and says nothing from the card is sent; on "Continue" the runtime reads the peer's public files (manifest, network). Stage 2, in the same dialog, shows purpose and rows. Declining at either stage sends no card line; a decline at stage 2 is logged.
+- **Suggested:** "… SHOULD be one dialog in two steps: contact (no card data), then rows."
+
+## N13 · Peers that publish no descriptor; private context
+- **Code:** a peer network without a valid `handoff` descriptor gets nothing from the card host's assistant (fail closed, visible error). The card host hands a peer no private context at all; the optional `handoff` field of HC-12 is not sent.
+
+## N14 · Further hop is checked by text match only (§4.2)
+- **Code:** a call made by a peer network is refused when its text contains the Handoff header or any released row text verbatim (6+ characters). A peer model that rewords a row is not caught; SPEC §9 "Leakage" already says code cannot see inside text.
+
+## N15 · Framing on hosts without headers (HC-17)
+- GitHub Pages cannot send `frame-ancestors` (Radek, `../hosting.md`); a `<meta>` CSP cannot carry it.
+- **Code:** `serve.py` and `host/_headers` send the header; every card host page also refuses to render when `window.top !== window` (belt and braces). The SPEC requirement stays the header; the card host should be deployed where headers work.
+
+## N16 · Smaller points
+- The embed response carries `{field, text}` per row, no row ids (the site does not need them).
+- An `append` is accepted once per request.
+- The demo site S does not yet let the holder enter another card host (§7.2 "MUST let the holder enter another"): plan step 7.
