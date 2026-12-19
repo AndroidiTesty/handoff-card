@@ -21,7 +21,7 @@ card lives only in that throw-away profile.
 Dynamic checks of a card host need the element ids of the reference card host ("test hooks",
 docs/spec_notes.md N20). A card host without them gets N/A for those checks, not PASS.
 
-Usage: hc_test.py <url> [--browser msedge|chromium] [--json <file>] [--headful] [--quiet]
+Usage: hc_test.py <url> [--browser chromium|msedge] [--json <file>] [--headful] [--quiet]   (default: Playwright's Chromium)
 Exit code: 0 conforming (every requirement that applies passes or is N/A with a reason),
            1 not conforming, 2 not adopted (no or invalid /.well-known/handoff-card.json).
 Needs: Python 3.10+, `pip install playwright` and `playwright install chromium` (or Edge).
@@ -912,7 +912,7 @@ def test_site(ctx, res, origin, wk, case, tmp, log, browser_ok=True):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Handoff Card 0.1 conformance test")
     ap.add_argument("url")
-    ap.add_argument("--browser", default="msedge", choices=["msedge", "chromium"])
+    ap.add_argument("--browser", default="chromium", choices=["chromium", "msedge"])
     ap.add_argument("--json", help="write the result as JSON to this file")
     ap.add_argument("--headful", action="store_true")
     ap.add_argument("--quiet", action="store_true")

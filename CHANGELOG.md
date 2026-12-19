@@ -2,6 +2,22 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.1 (draft, 20 December 2026)
+
+From the first review (findings N1 to N9) and the product owner proxy's first round (Z1 to Z4). SPEC revision 0.1.3.
+
+- **"Remember" covers only what was granted (N1).** After "remember", a request for a new field, or one that would offer a line the dialog did not show then, opens the dialog again; embed and peer binding. SPEC HC-9 says it as a MUST, `hc_test.py` checks it, and the old rule fails that check (`docs/conformance/remember_negative.txt`).
+- **A site we did not write (N2):** the challenge organiser's guesthouse example in `adopters/`, Apache-2.0 with NOTICE, plus one `<script>` line and `/.well-known/handoff-card.json` (10 added lines); `hc_test.py` 5/5 PASS.
+- **Card host first minute (N3, Z3, Z4):** intro with a 60-second path and links to all sites; no card yet → the consent window offers the demo case or a new card and shows the request again; "what each site saw" in plain lines, what stayed with you, exact text and fingerprint behind a toggle; "Lock"/"Unlock" as actions.
+- **Leak test in the repository (N4):** cases, meter, scripts and runs of all three arms with SHA-256 hashes in `docs/leak/`.
+- **Imported site lines are marked (N5)** "came in a file, address not checked", on the card, in the dialog and for models (HC-20).
+- **Peer template (N6):** a line break in a line continues with two spaces, so a line cannot forge a header or a `field:` line.
+- **`why` shown in the dialog (N7).**
+- **Hygiene (N8):** an answer only after a request released lines (HC-18); at most 32 fields per request; no bidirectional or invisible characters in purpose or `why`; URL field tags only `http`, `https`, `urn`; `script-src 'self' blob:` in the card host CSP.
+- **Deploy anywhere (N9):** `build.py` makes one static folder per site and swaps the origins; `serve.py --dist` serves them as they are; `test.cmd` uses Node from PATH.
+- **README (Z1, Z2):** first screen in one sentence with the consent window and the card; "Add it to your site" in three steps (line, public file, using the lines); `playwright install chromium`; `hc_test.py` defaults to Chromium.
+- Unit tests 85; walkthrough 28 checks, desktop and phone.
+
 ## 0.1.0 (draft, 19 December 2026)
 
 First version, built in steps 1 to 11 of our plan.

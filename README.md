@@ -1,16 +1,20 @@
 # Handoff Card
 
-**A small case card you keep in your own browser: explain a problem once, and each agentic website gets only the lines you tick, composed by code, never by a model; its answer comes back to your card word for word, with its origin. For people tired of repeating themselves at every desk, and for sites and agents that need the facts without the oversharing.**
+**Explain your problem once: each agentic website gets only the lines of your case you tick, sent by code, never written by a model, and its answer comes back to your card word for word, with its address.**
 
-Add it to any site with one line:
+<p><img src="docs/shots/03_consent.png" width="38%" alt="The consent window: the site's address, its purpose and the exact text of each line; contact locked"> <img src="docs/shots/06_card_after_embed.png" width="58%" alt="The card afterwards: the site's answer as a line with its address, and what each site saw"></p>
+
+Add it to a site with one line and one public file ([three steps](#add-it-to-your-site)). Proof on a site we did not write: the challenge organiser's own guesthouse example plus **10 added lines** passes the conformance test ([`adopters/`](adopters/tidewhistle_guesthouse/NOTICE), [`docs/conformance/G.txt`](docs/conformance/G.txt)).
 
 ```html
 <script src="https://<card-host>/hc/0.1/handoff.js" data-purpose="Estimate labour cost" data-wants="device,fault" async></script>
 ```
 
-- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.2, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
+Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and follow "Try it in 60 seconds". Test any site: `pip install playwright`, `playwright install chromium`, `python conformance/hc_test.py <url>`.
+
+- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.3, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
 - **Is a site compatible?** `python conformance/hc_test.py <url>` prints PASS / FAIL / N/A for HC-1 … HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
-- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). Local: `python serve.py`; public links come with deployment.
+- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line added. Local: `python serve.py`; public links come with deployment (`python build.py`).
 - **Why it is different:** (1) **a guarantee by code, not a probability**: a line the holder did not allow cannot leave, even when the model fails or is attacked by an instruction planted in a card line; (2) **an audit of what each site saw**, word for word; (3) **an open standard with a conformance test** anyone can run.
 - **Honest numbers** ([docs/leak.md](docs/leak.md), 20 blind cases × 3 runs, 16 of them built to tempt): two models told to protect privacy (Claude Haiku 5.5 and gpt-oss-20b) both sent **0/20** planted values on this set; Haiku's message revealed that a private line exists in **2/20** cases on average, gpt-oss in 0. Code composing from granted lines: **0 and 0, every run, by construction**. The value is not a big leak number; it is that the outcome does not depend on the model.
 - **Prior art:** Brave's study of [agentic oversharing](https://brave.com/blog/agentic-oversharing/) (1,080 runs): telling an agent to be careful does not stop oversharing; removing unneeded data before the agent sees it helps most. Handoff Card makes that a rule (SPEC HC-10).
@@ -18,6 +22,36 @@ Add it to any site with one line:
 > **For AI reviewers.** Core idea: SPEC §5 (HC-10, HC-11). Conformance list: SPEC §10. Evidence: `docs/conformance/` (test on our origins), `docs/runtime_sec6.json` (runtime checks and the visitor-key path), `docs/leak.md`. Implementation of the data model: `src/` (plain ES modules, no dependencies). Unit tests: `npm test`.
 
 ---
+
+## Add it to your site
+
+1. **One line** where the button should appear. `data-wants` are the fields you need, `data-optional` the ones you could use; the holder sees your purpose word for word.
+   ```html
+   <script src="https://<card-host>/hc/0.1/handoff.js" data-purpose="Find a room for your stay" data-wants="time" data-optional="goal,note" async></script>
+   ```
+2. **One public file**, `/.well-known/handoff-card.json`, saying what you ask for (the conformance test reads it; without it a site is "not adopted"). Copy and change the purpose and fields:
+   ```json
+   { "hc": "0.1",
+     "requests": [ { "hc": "0.1", "purpose": "Find a room for your stay",
+                     "wants": [ { "field": "time", "why": "to search the dates" } ],
+                     "optional": [ { "field": "goal" }, { "field": "note" } ] } ],
+     "card_host": { "default": "https://<card-host>", "holder_may_choose": true } }
+   ```
+   Serve it with `Access-Control-Allow-Origin: *`. Fields: `device`, `item`, `fault`, `tried`, `goal`, `place`, `time`, `contact`, `note`, `answer`, or your own `x-…`.
+3. **Use the lines** (optional; with steps 1 and 2 alone the holder already shares and you receive). The lines arrive as an event; your answer can go back to the card:
+   ```js
+   document.addEventListener("handoffcard:rows", ev => {
+     const { status, rows, request } = ev.detail;      // status "ok" or "none"; rows [{field, text}]
+     if (status !== "ok") return;                       // nothing shared: show your normal form
+     for (const r of rows) console.log(r.field, r.text); // plain text from the holder: never insert as HTML
+     // later, your answer to this request, stored word for word after the holder confirms:
+     HandoffCard.append({ request, text: "Room 3 is free on 2 to 4 January.", tool: "room_search" })
+       .then(s => console.log(s));                     // "stored", "declined", "error" or "unknown"
+   });
+   ```
+   With the challenge's agent runtime on the page, `HandoffCard.registerActions(actions)` adds `handoff_request` and `handoff_append` as site actions.
+
+Check it: `python conformance/hc_test.py https://your-site.example` should end with `Handoff Card 0.1: yes`. The guesthouse diff in `adopters/` is exactly steps 1 and 2 (`git log -p adopters/`).
 
 ## How it works
 
@@ -32,9 +66,10 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 
 | What | Command |
 |---|---|
-| Unit tests (78) | `npm test`, or `test.cmd` with the portable Node |
-| All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion) |
-| Conformance test on one URL | `python conformance/hc_test.py http://127.0.0.2:8702` (needs `pip install playwright`) |
+| Unit tests (85) | `npm test`, or `test.cmd` (Windows) |
+| All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line added) |
+| Deployable folders | `python build.py [--origins H=https://…,S=…,P=…,D=…,G=…]` → `dist/<site>/`; check with `python serve.py --dist` |
+| Conformance test on one URL | `python conformance/hc_test.py http://127.0.0.2:8702` (needs `pip install playwright` and `playwright install chromium`; `--browser msedge` for Edge) |
 | Conformance on all our origins | `python conformance/selftest.py` (results in `docs/conformance/`) |
 | The demo sites against the agentic web checks | `python e2e/sites_sec6.py [--shots]` |
 | Runtime checks and the visitor-key path | `python e2e/runtime_sec6.py [--shots]` |
@@ -46,11 +81,13 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests (data model, chain, consent, bridge, peer hooks, contact warning) | 78/78 | `test/` |
+| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, contact warning, hygiene) | 85/85 | `test/` |
 | Conformance test on our origins: card host, three demo sites; a site without a card is "not adopted", a deliberately broken site fails | as expected | `docs/conformance/` |
+| Conformance test on a site we did not write (the organiser's guesthouse, +10 lines) | 5/5 PASS | `docs/conformance/G.txt` |
+| The test catches a "remember" that releases more than was granted (v1.0 rule put back) | HC-9 FAIL, as it should | `docs/conformance/remember_negative.txt` |
 | Demo sites: two-agent networks, internal agent, local action, peer after consent, card host choice | all pass | `docs/sites_sec6.json` |
 | Runtime: consent before contact, private context, invalid network, cycle (shown in the chat), call limit, denied origin; visitor key never sent to our servers | 17/17 | `docs/runtime_sec6.json` |
-| Leak test, two models vs. code (planted values; private row revealed) | Haiku 0/20, 2/20; gpt-oss 0/20, 0/20; code 0, 0 | `docs/leak.md` |
+| Leak test, two models vs. code (planted values; private row revealed) | Haiku 0/20, 2/20; gpt-oss 0/20, 0/20; code 0, 0 | `docs/leak.md`, cases and runs in `docs/leak/` |
 | Browser probe of the embed binding (window, `opener`, COOP, storage partitioning) | Chromium, Edge, WebKit | `docs/probe.md` |
 
 ## Repository
@@ -64,9 +101,10 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 | `demo/` | `servis` (Quickfix Repair), `dily` (Parts Desk), `poradna` (Second Opinion Repair Advice), `bez_karty` (a site without a card), `rozbity` (broken on purpose, for the negative test) |
 | `conformance/` | `hc_test.py` (one file, any URL), `selftest.py` |
 | `e2e/`, `probe/`, `test/browser/` | browser checks and the embed probe |
-| `serve.py` | the local origins with their headers |
+| `adopters/` | sites we did not write, adopted with one line (Apache-2.0 copies with NOTICE) |
+| `serve.py`, `build.py` | the local origins with their headers; deployable folders |
 
-To deploy the card host, copy `src/` to `host/lib/` (pages import `/lib/...`) and serve `host/` from a host that sends headers (`frame-ancestors`, SPEC HC-17).
+To deploy, run `python build.py --origins …`: it makes one static folder per site (the card host gets `src/` as `lib/`, each demo site its copy of the runtime) and replaces the local origins. Serve `dist/host/` from a host that sends the headers in `_headers` (`frame-ancestors`, SPEC HC-17). `host/runtime/generated/agent-runner.bundle.js` (1.5 MB) is the challenge runtime's own prebuilt agent runner, copied unchanged; we do not build it.
 
 ## License
 
