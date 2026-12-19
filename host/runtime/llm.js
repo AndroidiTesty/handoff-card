@@ -1,5 +1,6 @@
 // llm.js — the LlmClient intrinsic: an OpenAI-compatible chat-completions client.
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Changed by Handoff Card (scripted demo model). See HANDOFF_PATCH.md.
 
 import { assertModelForRouter, normalizeModelName } from "./model.js";
 import { ProviderError } from "./provider-error.js";
@@ -45,6 +46,73 @@ export function browserMockCompletion(messages = [], tools = []) {
   return { content, toolCalls: [], finishReason: "stop", usage: null, model: "neuro-san-mock-browser" };
 }
 
+// Handoff Card (HANDOFF_PATCH.md): a scripted demo model for runs without a model. An
+// agent may carry "x-scripted" in its network file: { steps: [{ call, args, if }], reply:
+// [{ if, needs, say }] }. Steps call tools in order (a step whose tool this agent does not have,
+// or whose `if` does not match the request, is skipped); then the first reply whose `if`
+// matches the request (and whose `needs` tools have answered) is said. Templates: {request}, {tool} (that tool's result text) and
+// {tool.key} (a member found in that tool's JSON result); "|lines" prints [{field, text}] as lines. Used only with browser://mock;
+// a real model never sees it. Returns null when there is no script, so the plain mock runs.
+function scriptedText(value) {
+  if (typeof value === "string") return value;
+  try { return JSON.stringify(value); } catch { return String(value); }
+}
+function deepFind(value, key, depth = 0) {
+  if (depth > 6 || value == null || typeof value !== "object") return undefined;
+  if (Object.hasOwn(value, key)) return value[key];
+  for (const v of Object.values(value)) {
+    const hit = deepFind(v, key, depth + 1);
+    if (hit !== undefined) return hit;
+  }
+  return undefined;
+}
+function scriptedFill(template, request, results) {
+  const asLines = (v) => Array.isArray(v)
+    ? v.map((r) => (r && typeof r === "object" && "field" in r ? `${r.field}: ${r.text}` : scriptedText(r))).join("; ")
+    : typeof v === "string" ? v : scriptedText(v);
+  const fill = (s) => s.replace(/\{([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_.]+))?(\|lines)?\}/g, (_, name, path, lines) => {
+    if (name === "request" && !path) return request;
+    if (!Object.hasOwn(results, name)) return "";
+    let v = results[name];
+    try { v = JSON.parse(v); } catch { /* plain text */ }
+    // An agent's answer comes back as a CRUSE envelope; its text is the answer.
+    if (v && typeof v === "object" && typeof v.text === "string" && "cruse" in v) v = v.text;
+    if (path) for (const k of path.split(".")) { v = deepFind(v, k); if (v === undefined) return ""; }
+    return lines ? asLines(v) : typeof v === "string" ? v : scriptedText(v);
+  });
+  if (typeof template === "string") return fill(template);
+  if (Array.isArray(template)) return template.map((x) => scriptedFill(x, request, results));
+  if (template && typeof template === "object") {
+    return Object.fromEntries(Object.entries(template).map(([k, v]) => [k, scriptedFill(v, request, results)]));
+  }
+  return template;
+}
+const scriptedMatch = (rule, request) => {
+  if (!rule || rule.if == null) return true;
+  try { return new RegExp(String(rule.if), "i").test(request); } catch { return false; }
+};
+export function scriptedCompletion(script, messages = [], tools = []) {
+  if (!script || typeof script !== "object") return null;
+  const have = new Set((tools || []).map((t) => t?.function?.name).filter(Boolean));
+  const lastUser = [...messages].reverse().find((m) => m?.role === "user");
+  const request = typeof lastUser?.content === "string" ? lastUser.content : scriptedText(lastUser?.content || "");
+  const results = {};
+  for (const m of messages) if (m?.role === "tool" && m.name) results[m.name] = String(m.content ?? "");
+  const asked = new Set(messages.filter((m) => m?.role === "assistant").flatMap((m) => (m.tool_calls || []).map((c) => c.function?.name)));
+  const step = (script.steps || []).find((s) => s && have.has(s.call) && !asked.has(s.call) && scriptedMatch(s, request));
+  if (step) {
+    return {
+      content: "",
+      toolCalls: [{ id: `call_${step.call}`, type: "function", function: { name: step.call, arguments: JSON.stringify(scriptedFill(step.args || { request: "{request}" }, request, results)) } }],
+      finishReason: "tool_calls", usage: null, model: "neuro-san-mock-browser", scripted: true,
+    };
+  }
+  const needs = (r) => [].concat(r.needs || []).every((t) => Object.hasOwn(results, t));
+  const rule = (script.reply || []).find((r) => r && typeof r.say === "string" && scriptedMatch(r, request) && needs(r));
+  if (!rule) return null;
+  return { content: scriptedFill(rule.say, request, results).trim(), toolCalls: [], finishReason: "stop", usage: null, model: "neuro-san-mock-browser", scripted: true };
+}
+
 //
 // In production this is @langchain/openai's ChatOpenAI pointed at a router base
 // URL. Here it is a direct fetch to any OpenAI-compatible endpoint (LiteLLM,
@@ -66,7 +134,7 @@ export class LlmClient {
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
   // tools: [{type:'function', function:{name, description, parameters}}]
   // onContentDelta: (text) => void  — streamed natural-language tokens
-  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
+  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal, scripted }) {
     model = normalizeModelName(model);
     // A real (non-mock) router with no API key: refuse rather than forward the
     // placeholder "demo" to a live provider (which returns a confusing 401). This
@@ -100,7 +168,7 @@ export class LlmClient {
     try {
       if (this.baseUrl === "browser://mock") {
         signal?.throwIfAborted?.();
-        const result = browserMockCompletion(messages, tools);
+        const result = scriptedCompletion(scripted, messages, tools) || browserMockCompletion(messages, tools); // Handoff Card: scripted demo
         if (result.content) {
           onContentDelta?.(result.content);
           this.trace?.update(span, { streamChunk: result.content });
@@ -114,6 +182,7 @@ export class LlmClient {
           verifiedReal: false,
           respModel: result.model,
           routeKind: "browser-mock",
+          scripted: result.scripted === true,
         });
         return result;
       }

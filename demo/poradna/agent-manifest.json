@@ -31,7 +31,10 @@
      }
     ],
     "returns": "answer"
-   }
+   },
+   "sample_queries": [
+    "Is a phone whose touch screen stopped working worth repairing?"
+   ]
   }
  ],
  "llm_router": {
@@ -48,6 +51,16 @@
  },
  "deployment": {
   "mode": "static",
-  "self_contained_runtime": true
+  "self_contained_runtime": true,
+  "browser_mock": true,
+  "direct_byok": true
+ },
+ "actions": {
+  "version": 1,
+  "module": "./site-actions.js",
+  "bridge": "./bridge/action-bridge.html",
+  "agentTools": [
+   "repair_costs"
+  ]
  }
 }

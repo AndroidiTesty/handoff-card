@@ -1,0 +1,25 @@
+{
+ "brand": "Quickfix Repair (demo)",
+ "networks": [
+  {
+   "name": "repair_desk",
+   "front_man": "repair_desk",
+   "hocon": "./repair_desk.network.json",
+   "description": "Made-up demo repair shop: gets the case from your Handoff Card, books a technician, reads the booking back and saves it to your card.",
+   "tags": ["agentified-website"],
+   "sample_queries": ["Book a technician for my phone."],
+   "handoff": {
+    "hc": "0.1",
+    "purpose": "Book a technician for a phone repair",
+    "wants": [ { "field": "device", "why": "to price the job" }, { "field": "fault", "why": "to pick the repair" } ],
+    "optional": [ { "field": "tried", "why": "to skip checks you already did" } ],
+    "returns": "answer"
+   }
+  }
+ ],
+ "llm_router": { "base_url": "browser://mock", "mock": true, "byok_router": "https://api.otari.ai/api/v1" },
+ "allowed_peers": [],
+ "peer_policy": { "mode": "closed", "deny_origins": [] },
+ "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": true, "direct_byok": true },
+ "actions": { "version": 1, "module": "./site-actions.js", "agentTools": ["book_technician", "read_booking", "handoff_request", "handoff_append"] }
+}

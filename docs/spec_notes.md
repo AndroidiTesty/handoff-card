@@ -79,4 +79,19 @@ N1-N8 are now in SPEC 0.1.1. These notes are new; SPEC is not changed for them.
 ## N16 · Smaller points
 - The embed response carries `{field, text}` per row, no row ids (the site does not need them).
 - An `append` is accepted once per request.
-- The demo site S does not yet let the holder enter another card host (§7.2 "MUST let the holder enter another"): plan step 7.
+- The demo site S does not yet let the holder enter another card host (§7.2 "MUST let the holder enter another"): plan step 7. Done in step 7, see N17.
+
+# Step 7 (task #4269): the three demo sites
+
+## N17 · Choosing the card host (§7.2 "MUST let the holder enter another")
+- **Embed binding (S, D):** the component shows "Card host: <origin> (suggested by this site) · use another card host". The holder types an origin; the component reads that origin's `/.well-known/handoff-card.json`, requires `host.hc` to contain `"0.1"` and a `host.bridge` on the same origin, keeps the choice in the site's `localStorage` (`hc.cardHost`) and from then on opens *that* host's bridge and checks `event.origin` against it. "Suggested" goes back. Only the bridge moves: the component script itself still comes from the site's suggested host.
+- **Peer binding (P):** the site's page names a default card host, lets the holder enter another (checked the same way) and opens that host's case assistant.
+- **`.well-known`:** the demo sites publish `"card_host": {"default": "<origin>", "holder_may_choose": true}`. SPEC §7.2 names no member for the suggestion. **Suggested:** an optional `card_host` member with these two keys.
+- **Checked:** `e2e/sites_sec6.py` switches S to a second card host H2 (same code, another origin, no card): the window opens on H2 and nothing is shared; the choice survives a reload.
+
+## N18 · A peer's own actions when a card host loads it
+- [AW] gives a partner network only the actions its own action bridge shares. P (`repair_costs`) and D (`read_catalog`) share one read-only action each through `bridge/action-bridge.html` (`callerOrigins: ["*"]`, a fixed table, nothing private), so the peer's triage still has its grounded capability when the card host runs it. Without the bridge the runtime asked the holder to open the peer's window.
+- The card lines never reach these actions unless the peer's own agent passes them; SPEC §4.2 "per hop" covers further *networks*, not a peer's own actions on its own origin.
+
+## N19 · Scripted demo model (plan §6, the path without a key)
+- The runtime's generic mock answered "(mock summary) Based on the tools I consulted: …". Each demo agent now carries `x-scripted` (tool calls in order, answer templates). Used only with the `browser://mock` router; a real model ignores it. The answers come from the sites' fixed tables, so the scripted path shows what the sites compute, not what a model would say. Patch: `host/runtime/HANDOFF_PATCH.md`.

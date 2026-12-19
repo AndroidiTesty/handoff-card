@@ -1,12 +1,17 @@
-"""Local origins for the Handoff Card demo (steps 4-6).
+"""Local origins for the Handoff Card demo (steps 4-7).
 
   H  card host        http://127.0.0.1:8701   host/ (+ /lib/ -> src/)
-  S  repair shop      http://127.0.0.2:8702   demo/servis/   (embed binding)
+  S  repair shop      http://127.0.0.2:8702   demo/servis/   (embed binding + agent network)
   P  repair advice    http://127.0.0.3:8703   demo/poradna/  (peer binding, agent network)
-  D  parts desk       http://127.0.0.4:8704   demo/dily/     (a further hop of P)
+  D  parts desk       http://127.0.0.4:8704   demo/dily/     (embed binding + agent network; also a further hop of P)
+  H2 second card host http://127.0.0.5:8705   host/ again    (the holder may choose another card host, SPEC §7.2)
+  X  broken site      http://127.0.0.6:8706   demo/rozbity/  (made non-conforming on purpose: negative test of hc_test.py)
+  N  no card          http://127.0.0.7:8707   demo/bez_karty/ (a site that has not adopted Handoff Card)
 Different loopback addresses, so they are different *sites* and storage partitioning applies.
-Headers: H sends CSP frame-ancestors 'none' and no COOP (HC-17, N5); S sends
-COOP same-origin-allow-popups (compatible, N5); P and D send CORS for their agent files.
+Headers: H and H2 send CSP frame-ancestors 'none' and no COOP (HC-17, N5); S sends
+COOP same-origin-allow-popups (compatible, N5); every site sends CORS for its public JSON files.
+S, P and D get the A150 runtime at /runtime/ and its stylesheet at /assistant.css from host/
+(a deployed copy carries its own).
 Usage: python serve.py            (all four, until Ctrl+C)
        python serve.py H          (one)
 """
@@ -21,7 +26,12 @@ SITES = {
     "S": ("127.0.0.2", 8702, ROOT / "demo" / "servis"),
     "P": ("127.0.0.3", 8703, ROOT / "demo" / "poradna"),
     "D": ("127.0.0.4", 8704, ROOT / "demo" / "dily"),
+    "H2": ("127.0.0.5", 8705, ROOT / "host"),
+    "X": ("127.0.0.6", 8706, ROOT / "demo" / "rozbity"),
+    "N": ("127.0.0.7", 8707, ROOT / "demo" / "bez_karty"),
 }
+HOSTS = ("H", "H2")
+DEMO = ("S", "P", "D")
 ORIGIN = {k: f"http://{h}:{p}" for k, (h, p, _) in SITES.items()}
 
 
@@ -30,22 +40,27 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json"}
 
     def translate_path(self, path):
-        if self.site == "H" and path.split("?")[0].startswith("/lib/"):
-            rel = path.split("?")[0][len("/lib/"):]
+        clean = path.split("?")[0]
+        if self.site in HOSTS and clean.startswith("/lib/"):
+            rel = clean[len("/lib/"):]
             p = (ROOT / "src" / rel).resolve()
             if (ROOT / "src") in p.parents:
+                return str(p)
+        if self.site in DEMO and (clean.startswith("/runtime/") or clean.startswith("/bridge/runtime/") or clean == "/assistant.css"):
+            p = (ROOT / "host" / clean.replace("/bridge/runtime/", "/runtime/", 1).lstrip("/")).resolve()
+            if (ROOT / "host") in p.parents:
                 return str(p)
         return super().translate_path(path)
 
     def end_headers(self):
-        if self.site == "H":
+        if self.site in HOSTS:
             self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
             if self.path.startswith("/.well-known/") or self.path.startswith("/hc/0.1/handoff.js"):
                 self.send_header("Access-Control-Allow-Origin", "*")
         elif self.site == "S":
             self.send_header("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
-            if self.path.startswith("/.well-known/"):
+            if self.path.startswith("/.well-known/") or self.path.split("?")[0].endswith(".json"):
                 self.send_header("Access-Control-Allow-Origin", "*")
         else:
             self.send_header("Access-Control-Allow-Origin", "*")

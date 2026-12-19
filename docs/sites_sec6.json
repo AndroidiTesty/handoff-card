@@ -1,0 +1,118 @@
+{
+ "browser": "msedge",
+ "all_ok": true,
+ "checks": {
+  "S: manifest and a network of 2 LLM agents, CORS on the network file": {
+   "ok": true,
+   "detail": [
+    "repair_desk",
+    "scheduler"
+   ]
+  },
+  "S: /.well-known/handoff-card.json says what it reads and that it writes answers; matches the manifest descriptor": {
+   "ok": true,
+   "detail": [
+    "Estimate labour cost and a repair slot for a phone",
+    "Book a technician for a phone repair"
+   ]
+  },
+  "D: manifest and a network of 2 LLM agents, CORS on the network file": {
+   "ok": true,
+   "detail": [
+    "parts_desk",
+    "catalog_clerk"
+   ]
+  },
+  "D: /.well-known/handoff-card.json says what it reads and that it writes answers; matches the manifest descriptor": {
+   "ok": true,
+   "detail": [
+    "Check whether parts for your device are in stock",
+    "Check whether parts for your device are in stock"
+   ]
+  },
+  "P: manifest and a network of 2 LLM agents, CORS on the network file": {
+   "ok": true,
+   "detail": [
+    "repair_advice",
+    "triage"
+   ]
+  },
+  "P: /.well-known/handoff-card.json says what it reads and that it writes answers; matches the manifest descriptor": {
+   "ok": true,
+   "detail": [
+    "Advise whether a phone repair is worth it"
+   ]
+  },
+  "S: the runtime's confirmation card names the action, target origin and exact arguments before the booking": {
+   "ok": true,
+   "detail": "book_technician — http://127.0.0.2:8702 (irreversible)\nBook a repair technician at Quickfix Repair. Give the case (device and fault lines) and a slot (Monday 10:00, Monday 14:00 or Tuesday 09:30). The visitor confirms the booking first.\n{\n  \"case\": \"Book a technician, first free slot. Case lines fro"
+  },
+  "S: scripted run (no model, no key) on the site's published default router": {
+   "ok": true
+  },
+  "S: front agent called the internal agent scheduler": {
+   "ok": true,
+   "detail": [
+    "repair_desk",
+    "scheduler"
+   ]
+  },
+  "S: booked, then read the booking back (read_booking summary is the answer)": {
+   "ok": true,
+   "detail": "Quickfix Repair booking QF-JZFRDI: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately. I offered to save this booking to your Handoff Card (your card says: stored)."
+  },
+  "S: answer offered to the card is the read-back booking, word for word": {
+   "ok": true,
+   "detail": "Quickfix Repair booking QF-JZFRDI: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately."
+  },
+  "S: holder switched to card host H2; the window opened on H2, which has no card, so nothing was shared": {
+   "ok": true,
+   "detail": "http://127.0.0.5:8705/hc/0.1/bridge.html?site=http%3A%2F%2F127.0.0.2%3A8702"
+  },
+  "S: the choice is kept on reload and 'Suggested' goes back to the site's default": {
+   "ok": true,
+   "detail": "Use my Handoff Card\nCard host: http://127.0.0.5:8705 (your choice) · use another card host"
+  },
+  "D: the card offers only the device line (D asks for one field)": {
+   "ok": true,
+   "detail": [
+    "r1"
+   ]
+  },
+  "D: front agent called the internal agent catalog_clerk": {
+   "ok": true,
+   "detail": [
+    "catalog_clerk",
+    "parts_desk"
+   ]
+  },
+  "D: answer from the site's catalogue (local action read_catalog), saved to the card": {
+   "ok": true,
+   "detail": "Parts Desk availability: Acme Phone 7 screen and digitizer assembly (AP7-SCR-01): 3 in stock, 64 USD; Acme Phone 7 battery (AP7-BAT-02): out of stock, 29 USD. Prices are for the part only. I offered to save this to your Handoff Card (your card says: stored)."
+  },
+  "P: front agent called the internal agent triage": {
+   "ok": true,
+   "detail": [
+    "catalog_clerk",
+    "parts_desk",
+    "repair_advice",
+    "triage"
+   ]
+  },
+  "P: answer uses the local action repair_costs": {
+   "ok": true,
+   "detail": "Second Opinion Repair Advice (demo): The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: screen and digitizer replacement: 120 to 160 USD in a typical shop, parts and labou"
+  },
+  "P: nothing was fetched from D before the visitor allowed it": {
+   "ok": true,
+   "detail": []
+  },
+  "P: after consent, D's network was loaded from its own origin and run in this browser": {
+   "ok": true,
+   "detail": "🔗 Contact Parts desk on your behalf?\n127.0.0.4:8704 · est. ~198 tokens (~$0.00 (mock))\n“My phone's touch screen stopped responding after a restart and safe mode. Is a repair worth it?”\nAllow\nAlways al"
+  },
+  "P -> D: only GET requests to D (public files and its action bridge), nothing posted": {
+   "ok": true
+  }
+ }
+}

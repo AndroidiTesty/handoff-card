@@ -4,28 +4,19 @@
     {
       "hc": "0.1",
       "purpose": "Estimate labour cost and a repair slot for a phone",
-      "wants": [
-        {
-          "field": "device",
-          "why": "to price the job"
-        },
-        {
-          "field": "fault",
-          "why": "to pick the repair"
-        }
-      ],
-      "optional": [
-        {
-          "field": "tried",
-          "why": "to skip checks you already did"
-        },
-        {
-          "field": "contact",
-          "why": "to confirm the slot (only if you choose)"
-        }
-      ],
+      "wants": [ { "field": "device", "why": "to price the job" }, { "field": "fault", "why": "to pick the repair" } ],
+      "optional": [ { "field": "tried", "why": "to skip checks you already did" }, { "field": "contact", "why": "to confirm the slot (only if you choose)" } ],
       "returns": "answer"
+    },
+    {
+      "hc": "0.1",
+      "purpose": "Book a technician for a phone repair",
+      "wants": [ { "field": "device", "why": "to price the job" }, { "field": "fault", "why": "to pick the repair" } ],
+      "optional": [ { "field": "tried", "why": "to skip checks you already did" } ],
+      "returns": "answer",
+      "network": "http://127.0.0.2:8702/repair_desk"
     }
   ],
-  "card_host": "http://127.0.0.1:8701"
+  "card_host": { "default": "http://127.0.0.1:8701", "holder_may_choose": true },
+  "note": "Made-up demo repair shop of the Handoff Card 0.1 reference implementation. The first request is the estimate form (one line on the page); the second is the repair desk agents."
 }

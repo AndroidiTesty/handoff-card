@@ -1,0 +1,4 @@
+{
+  "networks": [ { "name": "repair_advice" } ],
+  "actions": { "version": 1, "module": "../site-actions.js" }
+}

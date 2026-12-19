@@ -1,6 +1,8 @@
 /* Handoff Card 0.1 component. One line on any page:
  *   <script src="https://<card-host>/hc/0.1/handoff.js" data-purpose="Estimate labour cost" data-wants="device,fault" async></script>
  * Optional: data-optional="tried", data-slot="<css selector>" (where the button goes).
+ * The script's origin is the suggested card host; the holder may enter another (SPEC §7.2),
+ * kept in this site's localStorage ("hc.cardHost"); the component then uses that host's bridge.
  * API: HandoffCard.request(descriptor?) -> Promise<{status:"ok"|"none"|"unknown", rows, request}>
  *      HandoffCard.append({request, text, tool?}) -> Promise<"stored"|"declined"|"error"|"unknown">
  *      HandoffCard.registerActions(actions)  // [AW] runtime: handoff_request, handoff_append
@@ -14,8 +16,14 @@
   var script = document.currentScript;
   if (!script || !script.src) return;
   var SRC = new URL(script.src);
-  var HOST = SRC.origin;
-  var BRIDGE = new URL("bridge.html", SRC).href;
+  var DEFAULT = { origin: SRC.origin, bridge: new URL("bridge.html", SRC).href };
+  var HOST = DEFAULT.origin, BRIDGE = DEFAULT.bridge;
+  var KEY = "hc.cardHost";
+  function useHost(h) { HOST = h.origin; BRIDGE = h.bridge; }
+  try { // the holder's own choice of card host, if any
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved.origin === "string" && typeof saved.bridge === "string" && new URL(saved.bridge).origin === saved.origin && saved.origin !== "null") useHost(saved);
+  } catch (e) {}
   var HC = "0.1";
   var ds = script.dataset;
   var split = function (s) { return (s || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).map(function (f) { return { field: f }; }); };
@@ -34,6 +42,47 @@
   status.setAttribute("role", "status");
   status.style.cssText = "margin-left:10px;font-size:13px;opacity:.85";
   wrap.appendChild(btn); wrap.appendChild(status);
+  // Card host choice: shown under the button, the holder can enter another host.
+  var hostLine = document.createElement("div");
+  hostLine.style.cssText = "font-size:12px;opacity:.8;margin-top:6px";
+  var hostName = document.createElement("span");
+  var change = document.createElement("a");
+  change.href = "#"; change.textContent = "use another card host"; change.className = "hc-change-host";
+  var form = document.createElement("span");
+  form.hidden = true;
+  var input = document.createElement("input");
+  input.type = "url"; input.placeholder = "https://your-card-host.example"; input.className = "hc-host-input"; input.setAttribute("aria-label", "card host address");
+  input.style.cssText = "font:inherit;padding:3px 6px;margin:0 6px;width:16em;max-width:60vw";
+  var use = document.createElement("button"); use.type = "button"; use.textContent = "Use"; use.className = "hc-host-use";
+  var reset = document.createElement("button"); reset.type = "button"; reset.textContent = "Suggested"; reset.className = "hc-host-reset";
+  [use, reset].forEach(function (b) { b.style.cssText = "font:inherit;font-size:12px;padding:2px 8px;margin-left:4px;cursor:pointer"; });
+  form.appendChild(input); form.appendChild(use); form.appendChild(reset);
+  hostLine.appendChild(document.createTextNode("Card host: ")); hostLine.appendChild(hostName);
+  hostLine.appendChild(document.createTextNode(" · ")); hostLine.appendChild(change); hostLine.appendChild(form);
+  wrap.appendChild(hostLine);
+  function showHost() { hostName.textContent = HOST + (HOST === DEFAULT.origin ? " (suggested by this site)" : " (your choice)"); }
+  showHost();
+  change.addEventListener("click", function (e) { e.preventDefault(); form.hidden = !form.hidden; if (!form.hidden) { input.value = HOST; input.focus(); } });
+  function switchTo(h, remember) {
+    if (isOpen()) { try { win.close(); } catch (e) {} }
+    win = null; useHost(h);
+    try { if (remember) localStorage.setItem(KEY, JSON.stringify(h)); else localStorage.removeItem(KEY); } catch (e) {}
+    form.hidden = true; showHost(); say("Card host set to " + HOST + ".");
+  }
+  reset.addEventListener("click", function () { switchTo(DEFAULT, false); });
+  use.addEventListener("click", function () {
+    var origin;
+    try { origin = new URL(input.value.trim()).origin; } catch (e) { origin = "null"; }
+    if (origin === "null" || !/^https?:/.test(origin)) { say("That is not a web address."); return; }
+    say("Checking " + origin + "…");
+    fetch(origin + "/.well-known/handoff-card.json", { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (wk) {
+      var h = wk && wk.host;
+      if (!h || !Array.isArray(h.hc) || h.hc.indexOf(HC) < 0 || typeof h.bridge !== "string") throw new Error("no Handoff Card " + HC + " host there");
+      var bridge = new URL(h.bridge, origin + "/").href;
+      if (new URL(bridge).origin !== origin) throw new Error("its bridge is on another origin");
+      switchTo({ origin: origin, bridge: bridge }, true);
+    }).catch(function (e) { say("Not a Handoff Card host: " + e.message); });
+  });
   function mount() {
     var slot = ds.slot && document.querySelector(ds.slot);
     if (slot) slot.appendChild(wrap);
@@ -158,6 +207,6 @@
     });
   }
 
-  window.HandoffCard = { version: HC, host: HOST, request: request, append: append, registerActions: registerActions };
+  window.HandoffCard = { version: HC, get host() { return HOST; }, request: request, append: append, registerActions: registerActions };
   document.dispatchEvent(new CustomEvent("handoffcard:ready", { detail: { host: HOST } }));
 })();

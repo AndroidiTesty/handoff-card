@@ -5,12 +5,30 @@
    "name": "parts_desk",
    "front_man": "parts_desk",
    "hocon": "./parts_desk.network.json",
-   "description": "Says whether a part is in stock. Made-up demo site."
+   "description": "Made-up demo parts shop: says whether parts for your device are in stock. Asks your Handoff Card only for the device.",
+   "tags": [
+    "agentified-website"
+   ],
+   "sample_queries": [
+    "Are parts for my phone in stock?"
+   ],
+   "handoff": {
+    "hc": "0.1",
+    "purpose": "Check whether parts for your device are in stock",
+    "wants": [
+     {
+      "field": "device",
+      "why": "to find the parts"
+     }
+    ],
+    "returns": "answer"
+   }
   }
  ],
  "llm_router": {
   "base_url": "browser://mock",
-  "mock": true
+  "mock": true,
+  "byok_router": "https://api.otari.ai/api/v1"
  },
  "allowed_peers": [],
  "peer_policy": {
@@ -19,6 +37,18 @@
  },
  "deployment": {
   "mode": "static",
-  "self_contained_runtime": true
+  "self_contained_runtime": true,
+  "browser_mock": true,
+  "direct_byok": true
+ },
+ "actions": {
+  "version": 1,
+  "module": "./site-actions.js",
+  "agentTools": [
+   "read_catalog",
+   "handoff_request",
+   "handoff_append"
+  ],
+  "bridge": "./bridge/action-bridge.html"
  }
 }

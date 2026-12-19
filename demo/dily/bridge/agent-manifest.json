@@ -1,0 +1,4 @@
+{
+  "networks": [ { "name": "parts_desk" } ],
+  "actions": { "version": 1, "module": "../site-actions.js" }
+}

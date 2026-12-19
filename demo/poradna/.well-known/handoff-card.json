@@ -25,5 +25,10 @@
    "returns": "answer",
    "network": "http://127.0.0.3:8703/repair_advice"
   }
- ]
+ ],
+ "note": "Made-up demo advice site of the Handoff Card 0.1 reference implementation. Peer binding only: your card host's assistant loads this network after you agree.",
+ "card_host": {
+  "default": "http://127.0.0.1:8701",
+  "holder_may_choose": true
+ }
 }

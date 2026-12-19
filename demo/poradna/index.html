@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Opinion Repair Advice (demo)</title>
+<link rel="stylesheet" href="/assistant.css">
+<style>
+  :root { --bg:#fafaf6; --ink:#1c2118; --muted:#5f6657; --line:#dfe2d6; --accent:#3d6b2a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12150f; --ink:#e6eadf; --muted:#9ea694; --line:#2b3125; --accent:#9cd07f; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+  .demo { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:10px; padding:1px 8px; color:var(--muted); }
+  h1 { margin:6px 0 2px; } h1 span { color:var(--accent); }
+  section { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:16px 0; }
+  input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--ink); width:min(100%, 320px); }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .muted { color:var(--muted); font-size:13px; }
+  code { font-size:13px; }
+  #agent-app { --ns-bg:var(--bg); --ns-fg:var(--ink); --ns-primary:#3d6b2a; --ns-accent:#3d6b2a; --ns-border:var(--line); --ns-panelbg:var(--bg); --ns-msgbg:#eef1e6; --ns-muted:var(--muted); }
+  @media (prefers-color-scheme: dark) { #agent-app { --ns-msgbg:#1d2219; } }
+  @media (max-width: 720px) { .assistant-panels { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <span class="demo">demo site · made-up advice desk · origin P</span>
+  <h1>Second Opinion <span>Repair Advice</span></h1>
+  <p>Is the repair worth it? Our two agents (advice desk and triage) judge from the fault and what you already tried.</p>
+  <section>
+    <h2>Bring your Handoff Card</h2>
+    <p class="muted">This site works with Handoff Card through the peer binding: your own card host's assistant loads our agents in your browser, and you pick the card lines in your card host's window. We ask for <code>fault</code> and <code>tried</code> (see <a href="/.well-known/handoff-card.json">what we ask for</a>).</p>
+    <form id="host-form">
+      <label for="card-host">Your card host</label><br>
+      <input id="card-host" value="http://127.0.0.1:8701" spellcheck="false" autocomplete="url">
+      <button type="submit">Open my case assistant</button>
+      <span class="muted" id="host-msg"></span>
+    </form>
+  </section>
+  <section id="desk">
+    <h2>Or ask our agents here, without a card</h2>
+    <p class="muted">Without a model key they follow a fixed script (<span id="mode">scripted demo, no model</span>). Asking the parts desk loads its agents from a second site after you agree.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="muted" id="agent-status"></p>
+  </section>
+  <p class="muted">This site is a demo: advice and costs come from fixed tables in its code when no model is set.</p>
+</main>
+<script type="module">
+  // Which card host to use is the holder's choice (SPEC §7.2): a default, and any other.
+  const KEY = "hc.cardHost", input = document.getElementById("card-host"), msg = document.getElementById("host-msg");
+  try { const saved = localStorage.getItem(KEY); if (saved) input.value = saved; } catch {}
+  document.getElementById("host-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    let origin;
+    try { origin = new URL(input.value.trim()).origin; } catch { msg.textContent = "That is not a web address."; return; }
+    try {
+      const wk = await (await fetch(origin + "/.well-known/handoff-card.json")).json();
+      if (!wk.host || !(wk.host.hc || []).includes("0.1")) throw new Error("no Handoff Card 0.1 host there");
+    } catch (err) { msg.textContent = "Not a Handoff Card host: " + err.message; return; }
+    try { localStorage.setItem(KEY, origin); } catch {}
+    window.open(origin + "/assistant.html", "_blank", "noopener");
+  });
+  import("/runtime/index.js").then(({ boot }) => boot("#agent-app", { originUrl: location.origin, sandboxWorkerUrl: "/runtime/sandbox-worker.js" }))
+    .then(b => { window.__site = b; document.getElementById("mode").textContent = b.engine.mockLLM ? "scripted demo, no model" : "live model (your key)"; })
+    .catch(e => { document.getElementById("agent-status").textContent = "The agents could not load: " + e.message; });
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quickfix Repair (demo)</title>
+<link rel="stylesheet" href="/assistant.css">
 <style>
   :root { --bg:#fbfaf7; --ink:#1d1b16; --muted:#6b665b; --line:#e2ddd2; --accent:#7a3e12; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --ink:#ece8df; --muted:#a59f92; --line:#332f27; --accent:#e0a26b; } }
@@ -16,6 +17,10 @@
   pre { white-space:pre-wrap; background:transparent; border:1px dashed var(--line); padding:8px; border-radius:7px; }
   button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
   .muted { color:var(--muted); font-size:13px; }
+  #agent-app { --ns-bg:var(--bg); --ns-fg:var(--ink); --ns-primary:#7a3e12; --ns-accent:#7a3e12; --ns-border:var(--line); --ns-panelbg:var(--bg); --ns-msgbg:#f1ece2; --ns-muted:var(--muted); }
+  @media (prefers-color-scheme: dark) { #agent-app { --ns-msgbg:#24211a; --ns-primary:#9a521c; --ns-accent:#9a521c; } }
+  @media (max-width: 720px) { .assistant-panels { grid-template-columns: 1fr; } }
+  #booked { white-space:pre-wrap; }
 </style>
 </head>
 <body>
@@ -36,8 +41,28 @@
     <pre id="answer"></pre>
     <button id="save">Save this answer to my card</button> <span id="saved" class="muted"></span>
   </section>
-  <p class="muted">This shop is a demo: the estimate is computed by a fixed table in this page, no model.</p>
+  <section id="desk">
+    <h2>Or let our repair desk book it</h2>
+    <p class="muted">Two agents (front desk and scheduler) run in your browser. The front desk asks your Handoff Card for the lines (press the card button above when it asks), the scheduler books a technician after you confirm the booking and reads it back, and the booking is offered to your card. Without a model key the agents follow a fixed script (<span id="mode">scripted demo, no model</span>).</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="muted" id="booked"></p>
+  </section>
+  <p class="muted">This shop is a demo: the estimate and the booking are computed by fixed tables in this site's code, no model.</p>
 </main>
 <script src="site.js"></script>
+<script type="module">
+  // The site's agent network ([AW] runtime, self-contained). Actions: site-actions.js.
+  document.addEventListener("quickfix:booked", e => { document.getElementById("booked").textContent = "Booked: " + e.detail.booking + " · " + e.detail.job + " · " + e.detail.slot; });
+  import("/runtime/index.js").then(({ boot }) => boot("#agent-app", { originUrl: location.origin, sandboxWorkerUrl: "/runtime/sandbox-worker.js" }))
+    .then(b => { window.__site = b; document.getElementById("mode").textContent = b.engine.mockLLM ? "scripted demo, no model" : "live model (your key)"; })
+    .catch(e => { document.getElementById("booked").textContent = "The agents could not load: " + e.message; });
+</script>
 </body>
 </html>

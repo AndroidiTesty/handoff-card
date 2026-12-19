@@ -1,0 +1,20 @@
+{
+  "hc": "0.1",
+  "requests": [
+    {
+      "hc": "0.1",
+      "purpose": "Check whether parts for your device are in stock",
+      "wants": [ { "field": "device", "why": "to find the parts" } ],
+      "returns": "answer"
+    },
+    {
+      "hc": "0.1",
+      "purpose": "Check whether parts for your device are in stock",
+      "wants": [ { "field": "device", "why": "to find the parts" } ],
+      "returns": "answer",
+      "network": "http://127.0.0.4:8704/parts_desk"
+    }
+  ],
+  "card_host": { "default": "http://127.0.0.1:8701", "holder_may_choose": true },
+  "note": "Made-up demo parts shop of the Handoff Card 0.1 reference implementation. It reads only the device line."
+}

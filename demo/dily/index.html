@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts Desk (demo)</title>
+<link rel="stylesheet" href="/assistant.css">
+<style>
+  :root { --bg:#f7f9fb; --ink:#14202b; --muted:#566573; --line:#d6dee6; --accent:#1b5e6b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f161c; --ink:#e3eaf0; --muted:#97a6b3; --line:#26333e; --accent:#6cc0cf; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+  .demo { display:inline-block; font-size:12px; border:1px solid var(--line); border-radius:10px; padding:1px 8px; color:var(--muted); }
+  h1 { margin:6px 0 2px; } h1 span { color:var(--accent); }
+  section { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:16px 0; }
+  ul#got { padding-left:18px; } ul#got li { white-space:pre-wrap; }
+  pre { white-space:pre-wrap; border:1px dashed var(--line); padding:8px; border-radius:7px; }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
+  .muted { color:var(--muted); font-size:13px; }
+  #agent-app { --ns-bg:var(--bg); --ns-fg:var(--ink); --ns-primary:#1b5e6b; --ns-accent:#1b5e6b; --ns-border:var(--line); --ns-panelbg:var(--bg); --ns-msgbg:#e9eff4; --ns-muted:var(--muted); }
+  @media (prefers-color-scheme: dark) { #agent-app { --ns-msgbg:#1a242c; } }
+  @media (max-width: 720px) { .assistant-panels { grid-template-columns: 1fr; } }
+</style>
+<script src="catalog.js"></script>
+</head>
+<body>
+<main>
+  <span class="demo">demo site · made-up parts shop · origin D</span>
+  <h1>Parts <span>Desk</span></h1>
+  <p>Replacement parts for phones. We only need to know the device.</p>
+  <section>
+    <h2>Check parts for my device</h2>
+    <p class="muted">We ask your Handoff Card for one line: the device. Nothing else. You choose in your card's own window.</p>
+    <!-- Handoff Card: the one line -->
+    <script src="http://127.0.0.1:8701/hc/0.1/handoff.js" data-purpose="Check whether parts for your device are in stock" data-wants="device" async></script>
+  </section>
+  <section id="result" hidden>
+    <h2>What we received</h2>
+    <ul id="got"></ul>
+    <h2>Our answer</h2>
+    <pre id="answer"></pre>
+    <button id="save">Save this answer to my card</button> <span id="saved" class="muted"></span>
+  </section>
+  <section id="desk">
+    <h2>Or ask our parts agents</h2>
+    <p class="muted">Two agents (parts desk and catalogue clerk) run in your browser and read our catalogue. Without a model key they follow a fixed script (<span id="mode">scripted demo, no model</span>).</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="muted" id="agent-status"></p>
+  </section>
+  <p class="muted">This shop is a demo: availability comes from a fixed table in this site's code, no model.</p>
+</main>
+<script src="site.js"></script>
+<script type="module">
+  import("/runtime/index.js").then(({ boot }) => boot("#agent-app", { originUrl: location.origin, sandboxWorkerUrl: "/runtime/sandbox-worker.js" }))
+    .then(b => { window.__site = b; document.getElementById("mode").textContent = b.engine.mockLLM ? "scripted demo, no model" : "live model (your key)"; })
+    .catch(e => { document.getElementById("agent-status").textContent = "The agents could not load: " + e.message; });
+</script>
+</body>
+</html>

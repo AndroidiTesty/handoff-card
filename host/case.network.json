@@ -39,7 +39,32 @@
    "tools": [
     "card_keeper",
     "http://127.0.0.3:8703/repair_advice"
-   ]
+   ],
+   "x-scripted": {
+    "steps": [
+     {
+      "call": "card_keeper",
+      "args": {
+       "request": "{request}"
+      }
+     },
+     {
+      "call": "repair_advice",
+      "args": {
+       "request": "The holder's case, as composed by the card host."
+      }
+     }
+    ],
+    "reply": [
+     {
+      "needs": "repair_advice",
+      "say": "The repair advice desk answered (its claim, not a fact): {repair_advice}"
+     },
+     {
+      "say": "I could not reach the repair advice desk."
+     }
+    ]
+   }
   },
   {
    "name": "card_keeper",
@@ -59,7 +84,26 @@
     }
    },
    "instructions": "\nYou keep the holder's card.\n{rules}\nHow to work:\n- Read the card with website_read_card.\n- Propose the ids that fit the goal with website_propose_rows. Never copy line text into your answer.\n- Answer with the ids you proposed.\n",
-   "tools": []
+   "tools": [],
+   "x-scripted": {
+    "steps": [
+     {
+      "call": "website_read_card",
+      "args": {}
+     },
+     {
+      "call": "website_propose_rows",
+      "args": {
+       "ids": "{request}"
+      }
+     }
+    ],
+    "reply": [
+     {
+      "say": "Suggested line ids: {website_propose_rows.proposed}. The holder decides."
+     }
+    ]
+   }
   }
  ]
 }
