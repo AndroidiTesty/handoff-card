@@ -5,7 +5,7 @@ import { BridgeCore } from "../src/host.js";
 import { MemoryStore } from "../src/store.js";
 import { makeMessage, newRequestId } from "../src/messages.js";
 import { demoCard } from "../src/demo.js";
-import { HandoffError } from "../src/card.js";
+import { HandoffError, appendRow } from "../src/card.js";
 
 const S = "https://repair.example", OTHER = "https://evil.example", CANARY = "CANARY-B1";
 const D = { hc: "0.1", purpose: "Estimate labour cost", wants: [{ field: "device" }, { field: "fault" }, { field: "contact" }], optional: [{ field: "tried" }] };
@@ -119,6 +119,51 @@ test("HC-9 remember for this origin: session only, skips the dialog, still appli
   const core2 = new BridgeCore({ store, cardId: card.id, site: OTHER, ui, session: s });
   await core2.handle(ev(OTHER, req()));
   assert.equal(dialogs, 2);
+});
+
+test("HC-9 remember covers only the lines granted: a new field, a new line or an unticked line asks again (N1)", async () => {
+  const session = new Map();
+  const s = { get: k => session.get(k), set: (k, v) => session.set(k, v) };
+  const store = new MemoryStore(); const card = await demoCard({ canary: CANARY }); await store.put(card);
+  let dialogs = 0;
+  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const core = new BridgeCore({ store, cardId: card.id, site: S, ui, session: s });
+  const DEV = { hc: "0.1", purpose: "Price the part", wants: [{ field: "device" }] };
+  const r1 = await core.handle(ev(S, req(newRequestId(), DEV)));
+  assert.deepEqual(r1.rows, [{ field: "device", text: "Acme Phone 7" }]);
+  // the same lines again: no dialog
+  const r2 = await core.handle(ev(S, req(newRequestId(), DEV)));
+  assert.equal(dialogs, 1); assert.deepEqual(r2.rows, r1.rows);
+  // a field the holder was not asked about: dialog again (Jeníček's probe H1)
+  let asked = 0;
+  ui.consent = async () => { asked++; return null; };
+  const r3 = await core.handle(ev(S, req(newRequestId(), { hc: "0.1", purpose: "x", wants: [{ field: "goal" }, { field: "tried" }, { field: "fault" }, { field: "contact" }] })));
+  assert.equal(asked, 1); assert.equal(r3.status, "none");
+  // an optional field added counts as a new field too
+  await core.handle(ev(S, req(newRequestId(), { ...DEV, optional: [{ field: "fault" }] })));
+  assert.equal(asked, 2);
+  // a new line in a remembered field: dialog again
+  const c2 = await appendRow(await store.get(card.id), { field: "device", text: "Acme Phone 7 Pro (second phone)" });
+  await store.put(c2);
+  await core.handle(ev(S, req(newRequestId(), DEV)));
+  assert.equal(asked, 3);
+  // an unticked line is not released later by "remember"
+  const store3 = new MemoryStore(); const card3 = await demoCard(); await store3.put(card3);
+  const s3 = new Map();
+  let d3 = 0;
+  const ui3 = { consent: async v => { d3++; return { ids: [v.rows[0].id], remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const core3 = new BridgeCore({ store: store3, cardId: card3.id, site: S, ui: ui3, session: { get: k => s3.get(k), set: (k, v) => s3.set(k, v) } });
+  await core3.handle(ev(S, req(newRequestId(), { hc: "0.1", purpose: "p", wants: [{ field: "device" }, { field: "fault" }] })));
+  const again = await core3.handle(ev(S, req(newRequestId(), { hc: "0.1", purpose: "p", wants: [{ field: "device" }, { field: "fault" }] })));
+  assert.equal(d3, 1); assert.deepEqual(again.rows, [{ field: "device", text: "Acme Phone 7" }]);
+});
+
+test("N8 an answer is accepted only after a request that released lines", async () => {
+  const { core } = await setup({ consent: async () => null });
+  const id = newRequestId();
+  const r = await core.handle(ev(S, req(id)));
+  assert.equal(r.status, "none");
+  assert.equal((await core.handle(ev(S, makeMessage("append", { request: id, text: "after a decline" })))).status, "error");
 });
 
 test("HC-8 holder note becomes a holder row and is sent with the grant", async () => {

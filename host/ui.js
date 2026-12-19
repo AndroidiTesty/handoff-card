@@ -44,6 +44,9 @@ export function issuerLabel(row) {
   if (row.issuer.kind !== "site") return el("span", { class: "badge" }, "you");
   const bits = [row.issuer.origin];
   if (row.issuer.tool) bits.push("· " + row.issuer.tool);
+  // N5: a row that came in a file names an origin this card host did not see.
+  if (row.imported) return el("span", {}, el("span", { class: "badge site" }, bits.join(" ")), " ",
+    el("span", { class: "badge warn", title: "This line came in a card file. Whoever made the file could write any address here." }, "from a file · address not checked here"));
   return el("span", { class: "badge site" }, bits.join(" "));
 }
 
@@ -63,9 +66,11 @@ export function renderConsent(box, view, info) {
       if (r.proposed) tags.push(el("span", { class: "badge" }, "suggested by your assistant"));
       if (r.looksLikeContact) tags.push(el("span", { class: "badge warn" }, "looks like contact details"));
       if (r.issuer?.kind === "site") tags.push(el("span", { class: "badge site" }, "from " + r.issuer.origin));
+      if (r.imported) tags.push(el("span", { class: "badge warn" }, "came in a file · address not checked"));
       return el("li", { class: r.lock ? "locked" : "" }, cb, el("div", {},
         el("div", {}, el("span", { class: "f" }, r.field), " ", ...tags),
-        el("div", { class: "t", text: r.lock ? r.text : r.text })));
+        el("div", { class: "t", text: r.text }),
+        r.why && !r.lock ? el("div", { class: "hint why" }, "The site says why: ", el("span", { text: r.why })) : null));
     });
     const dropped = (info.dropped || view.dropped || []).length
       ? el("p", { class: "hint" }, "Your assistant also suggested " + (info.dropped || view.dropped).map(d => `${d.id} (${d.reason})`).join(", ") + "; those cannot be sent.")
@@ -91,7 +96,7 @@ export function renderConsent(box, view, info) {
       dropped,
       el("p", { class: "hint" }, "Only the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist."),
       note,
-      el("label", { class: "opt" }, remember, " Remember for ", info.origin, " until I close this window (locks still apply)"),
+      el("label", { class: "opt" }, remember, " Remember these lines for ", info.origin, " until I close this window (a new line or a new kind of line asks again; locks still apply)"),
       el("div", { class: "actions" }, share, decline)));
   });
 }

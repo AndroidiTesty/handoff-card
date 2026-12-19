@@ -54,7 +54,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         if self.site in HOSTS:
-            self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+            self.send_header("Content-Security-Policy", "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; script-src 'self' blob:")
             self.send_header("X-Content-Type-Options", "nosniff")
             if self.path.startswith("/.well-known/") or self.path.startswith("/hc/0.1/handoff.js"):
                 self.send_header("Access-Control-Allow-Origin", "*")

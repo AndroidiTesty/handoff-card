@@ -15,8 +15,8 @@ const close = () => { if (dialog.open) dialog.close(); };
 dialog.addEventListener("cancel", e => e.preventDefault()); // Esc does not answer for the holder
 
 const session = {
-  get: k => { try { return sessionStorage.getItem("hc." + k) === "1"; } catch { return false; } },
-  set: (k, v) => { try { sessionStorage.setItem("hc." + k, v ? "1" : "0"); } catch {} },
+  get: k => { try { return JSON.parse(sessionStorage.getItem("hc." + k)); } catch { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem("hc." + k, JSON.stringify(v)); } catch {} },
 };
 
 async function main() {

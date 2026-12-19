@@ -18,6 +18,10 @@ const fieldsOf = list => new Set((list || []).map(w => w.field));
  */
 export function consentView(card, descriptor, { proposed = [] } = {}) {
   const wants = fieldsOf(descriptor.wants), optional = fieldsOf(descriptor.optional);
+  // The site's reason per field (§4.1 `why`), shown under the line as the site's words.
+  const why = new Map();
+  for (const w of [...(descriptor.wants || []), ...(descriptor.optional || [])])
+    if (w && typeof w.why === "string" && w.why.trim() && !why.has(w.field)) why.set(w.field, purposeLine(w.why));
   const prop = new Set((Array.isArray(proposed) ? proposed : []).filter(x => typeof x === "string"));
   const byId = new Map(card.rows.map(r => [r.id, r]));
   const dropped = [];
@@ -34,8 +38,8 @@ export function consentView(card, descriptor, { proposed = [] } = {}) {
     const isProposed = prop.has(r.id) && !r.lock;
     if (!inWants && !inOptional && !isProposed) continue;
     rows.push({
-      id: r.id, field: r.field, text: r.text, lock: r.lock, issuer: r.issuer,
-      inWants, inOptional, proposed: isProposed,
+      id: r.id, field: r.field, text: r.text, lock: r.lock, issuer: r.issuer, imported: r.imported === true,
+      inWants, inOptional, proposed: isProposed, why: why.get(r.field) || "",
       selectable: !r.lock,
       selected: !r.lock && inWants,
       looksLikeContact: !r.lock && looksLikeContact(r.text),
@@ -88,6 +92,30 @@ export function makeGrant(view, chosenIds, { request, origin, network = null, at
 }
 
 /**
+ * "Remember for this origin" (HC-9): what the holder agreed to, kept for the session only.
+ * It records the fields the request named, every line the dialog showed and the lines the
+ * holder ticked. It covers exactly those lines for that destination, nothing more.
+ */
+export function rememberRecord(view, descriptor, grantedIds) {
+  const fields = [...new Set([...fieldsOf(descriptor.wants), ...fieldsOf(descriptor.optional)])].sort();
+  return { fields, shown: view.rows.map(r => r.id), granted: [...new Set(grantedIds)] };
+}
+
+/**
+ * The ids a remembered choice releases for a new request without a dialog, or null when the
+ * dialog must be shown: a field the holder was not asked about, a line the dialog did not
+ * show then (a new row, a model proposal), or nothing left to send (HC-9).
+ */
+export function rememberedIds(view, descriptor, rec) {
+  if (!rec || !Array.isArray(rec.fields) || !Array.isArray(rec.shown) || !Array.isArray(rec.granted)) return null;
+  const fields = new Set(rec.fields), shown = new Set(rec.shown), granted = new Set(rec.granted);
+  for (const f of [...fieldsOf(descriptor.wants), ...fieldsOf(descriptor.optional)]) if (!fields.has(f)) return null;
+  if (view.rows.some(r => !shown.has(r.id))) return null;
+  const ids = view.rows.filter(r => r.selectable && granted.has(r.id)).map(r => r.id);
+  return ids.length ? ids : null;
+}
+
+/**
  * allow = every selectable row the site wants was released; partial = something was
  * released but not all of that; decline = nothing (§3.4, N8). Optional rows do not count.
  */
@@ -123,7 +151,9 @@ export function purposeLine(purpose) { return String(purpose || "").replace(/\s+
  */
 export function composePeerRequest({ request, purpose, rows }) {
   const head = `[Handoff Card ${HC_VERSION} · request ${request} · purpose: ${purposeLine(purpose)}]`;
-  return [head, ...rows.map(r => `${r.field}: ${r.text}`)].join("\n");
+  // A line break inside a row continues it with two spaces, so a row cannot start a new
+  // header or a new `field:` line (N6).
+  return [head, ...rows.map(r => `${r.field}: ${String(r.text).replace(/\r\n|\r|\n|\u2028|\u2029/g, "\n  ")}`)].join("\n");
 }
 
 /** The exact text that left the card, for both bindings: what the log hash covers. */
@@ -177,7 +207,7 @@ export function rowsForModel(card) {
   const rows = card.rows.filter(live);
   const shown = rows.filter(r => !r.lock).map(r => ({
     id: r.id, field: r.field,
-    from: r.issuer.kind === "site" ? r.issuer.origin : "holder",
+    from: r.issuer.kind === "site" ? r.issuer.origin + (r.imported ? " (came in a file; address not checked)" : "") : "holder",
     quoted_data: r.text,
   }));
   return {

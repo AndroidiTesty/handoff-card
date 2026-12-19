@@ -4,10 +4,11 @@
 // ui.consent(view, info)        -> { ids, note, remember } to release, or null to decline
 // ui.confirmAppend(info)        -> { ok, auto }  (auto = add answers from this origin for the session)
 // ui.error(code, message)       -> show a visible error (fail closed, HC-19)
-// session: { get(key), set(key, value) } for "remember for this origin" (session only, HC-9, HC-14)
+// session: { get(key), set(key, value) } for "remember for this origin" (session only, HC-9, HC-14);
+//          remember covers only the lines the holder granted for the fields asked then
 import { HandoffError, appendRow, appendLog, isOrigin, capText } from "./card.js";
 import { acceptMessage, makeMessage } from "./messages.js";
-import { consentView, makeGrant, decisionOf, releasedRows, embedPayload, makeLogEntry } from "./consent.js";
+import { consentView, makeGrant, decisionOf, releasedRows, embedPayload, makeLogEntry, rememberRecord, rememberedIds } from "./consent.js";
 
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
@@ -57,8 +58,9 @@ export class BridgeCore {
     const d = m.descriptor;
     const view = consentView(card, d);
     let choice;
-    const remembered = this.session.get("allow:" + origin);
-    if (remembered) choice = { ids: view.rows.filter(r => r.selected).map(r => r.id), note: "", remembered: true };
+    // HC-9: a remembered choice covers exactly the lines granted then; a new field or line asks again.
+    const ids = rememberedIds(view, d, this.session.get("remember:" + origin));
+    if (ids) choice = { ids, note: "", remembered: true };
     else choice = await this.ui.consent(view, { origin, purpose: d.purpose, request: m.request, binding: "embed" });
     let working = card, grant = makeGrant(view, [], { request: m.request, origin, at: this.now() });
     if (choice) {
@@ -68,7 +70,7 @@ export class BridgeCore {
         working = await appendRow(working, { field: "note", text: choice.note.trim(), now: this.now() });
         grant.rows.push(working.rows.at(-1).id);
       }
-      if (choice.remember) this.session.set("allow:" + origin, true);
+      if (choice.remember && !choice.remembered) this.session.set("remember:" + origin, rememberRecord(view, d, grant.rows));
     }
     const rows = releasedRows(working, grant);
     const decision = grant.rows.length === 0 ? "decline" : decisionOf(view, { rows: grant.rows.filter(id => view.rows.some(r => r.id === id)) });
@@ -76,7 +78,9 @@ export class BridgeCore {
       at: this.now(), request: m.request, origin, binding: "embed", purpose: d.purpose, decision, rows,
     }));
     await this.store.put(working);
-    this.open.set(m.request, { origin, appended: false });
+    // An answer may follow only a request that released lines (N8): after a decline or
+    // "nothing matching" the request is closed, and the reply shape stays the same (HC-7).
+    this.open.set(m.request, { origin, appended: !rows.length });
     // HC-7: a decline and "nothing matching" have the same shape.
     return rows.length
       ? makeMessage("response", { request: m.request, status: "ok", rows: embedPayload(rows) })

@@ -1,0 +1,12 @@
+Negative check of the HC-9 "remember" test (v1.1, review finding N1), 20 Dec 2026.
+The card host H was run once with the v1.0 rule ("remember" released every selected row
+of any later request) put back into src/host.js, then the file was restored.
+
+$ python conformance/hc_test.py http://127.0.0.1:8701 --quiet     (v1.0 rule)
+HC-9 * FAIL Grant is per request and destination — failed: after "remember", a new field was released without a dialog: [{'field': 'device', 'text': 'Acme Phone 7'}, {'field': 'fault', 'text': 'Touch does not respond in the bottom third of the screen.'}]
+core: no  (* = core: HC-4, 5, 9, 10, 13, 19; 6 apply to these roles)
+Handoff Card 0.1: no  (20 pass, 1 fail, 0 not checkable here, of 21 that apply)
+
+$ python conformance/hc_test.py http://127.0.0.1:8701 --quiet     (v1.1)
+HC-9 * PASS ... after "remember", a request for a new field opens the dialog; nothing is released before it ...
+Handoff Card 0.1: yes  (21 pass, 0 fail, 0 not checkable here, of 21 that apply)

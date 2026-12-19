@@ -11,7 +11,7 @@
 // ui.error(code, message)
 import { HandoffError, appendRow, appendLog, capText } from "./card.js";
 import { validateDescriptor, newRequestId } from "./messages.js";
-import { consentView, makeGrant, decisionOf, releasedRows, composePeerRequest, makeLogEntry } from "./consent.js";
+import { consentView, makeGrant, decisionOf, releasedRows, composePeerRequest, makeLogEntry, rememberRecord, rememberedIds } from "./consent.js";
 
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 const MIN_ROW_MATCH = 6; // shorter row texts ("Yes") are not treated as a row leaving
@@ -78,9 +78,11 @@ export class PeerHandoff {
     const card = await this.card();
     const request = newRequestId();
     const view = consentView(card, descriptor, { proposed: this.proposed });
-    const key = `allow:${origin} ${url}`; // HC-9: one destination = origin + exact network URL
+    const key = `remember:${origin} ${url}`; // HC-9: one destination = origin + exact network URL
     let choice;
-    if (this.session.get(key)) choice = { ids: view.rows.filter(r => r.selected).map(r => r.id), note: "" };
+    // HC-9: a remembered choice covers exactly the lines granted then; a new field or line asks again.
+    const ids = rememberedIds(view, descriptor, this.session.get(key));
+    if (ids) choice = { ids, note: "", remembered: true };
     else choice = await this.ui.consentPeer(view, { origin, network: url, networkName, purpose: descriptor.purpose, request, binding: "peer", dropped: view.dropped });
     this.proposed = []; // a proposal is for one call only
     let working = card;
@@ -89,7 +91,7 @@ export class PeerHandoff {
       working = await appendRow(working, { field: "note", text: choice.note.trim(), now: this.now() });
       grant.rows.push(working.rows.at(-1).id);
     }
-    if (choice && choice.remember) this.session.set(key, true);
+    if (choice && choice.remember && !choice.remembered) this.session.set(key, rememberRecord(view, descriptor, grant.rows));
     const rows = releasedRows(working, grant);
     const decision = rows.length === 0 ? "decline" : decisionOf(view, { rows: grant.rows.filter(id => view.rows.some(r => r.id === id)) });
     working = await appendLog(working, await makeLogEntry({ at: this.now(), request, origin, network: url, binding: "peer", purpose: descriptor.purpose, decision, rows }));

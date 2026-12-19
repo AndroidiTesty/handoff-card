@@ -37,7 +37,8 @@ export function isTimestamp(s) { return typeof s === "string" && RFC3339_UTC.tes
 export function isFieldTag(f) {
   if (typeof f !== "string" || f === "") return false;
   if (VOCAB.includes(f) || /^x-[A-Za-z0-9._-]+$/.test(f)) return true;
-  try { const u = new URL(f); return u.protocol.length > 1 && f === u.href; } catch { return false; }
+  // URL tags name a vocabulary, so only http(s) and urn: no javascript:, data: or file: (N8).
+  try { const u = new URL(f); return ["http:", "https:", "urn:"].includes(u.protocol) && f === u.href; } catch { return false; }
 }
 
 /** A serialised web origin (scheme://host[:port]); opaque "null" is refused (HC-16). */
@@ -78,7 +79,7 @@ export function validateRow(row, path = "row") {
     out.push(err(path + ".sha256", "bad_hash", "sha256 must be 64 lowercase hex characters"));
   if (row.prev !== undefined && row.prev !== null && !(typeof row.prev === "string" && HEX64.test(row.prev)))
     out.push(err(path + ".prev", "bad_hash", "prev must be null or 64 lowercase hex characters"));
-  for (const k of ["deleted", "truncated"])
+  for (const k of ["deleted", "truncated", "imported"])
     if (row[k] !== undefined && typeof row[k] !== "boolean") out.push(err(`${path}.${k}`, "bad_type", `${k} must be boolean`));
   if (row.deleted === true && row.text !== "") out.push(err(path + ".text", "bad_value", "a deleted row must have empty text"));
   return out;

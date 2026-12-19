@@ -1,7 +1,7 @@
 # Cloudflare Pages headers for the card host (plan step 12). serve.py sends the same locally.
 # HC-17: no page of the card host may be framed. N5: no COOP on the bridge (it would cut window.opener).
 /*
-  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'; script-src 'self' blob:
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 /.well-known/*

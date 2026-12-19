@@ -18,5 +18,10 @@ export async function importCard(text) {
   try { card = JSON.parse(text); }
   catch (e) { return { ok: false, errors: [{ path: "", code: "malformed_json", message: String(e.message || e) }], failingRows: [] }; }
   const v = await verifyCard(card);
-  return v.ok ? { ok: true, card, errors: [], failingRows: [] } : { ok: false, errors: v.errors, failingRows: v.failingRows };
+  if (!v.ok) return { ok: false, errors: v.errors, failingRows: v.failingRows };
+  // N5: whoever wrote the file chose every issuer.origin in it. Site rows that came in a file
+  // are marked, and the card host says so next to the origin (HC-3 covers rows it wrote itself).
+  // `imported` is outside the sha256 and the prev chain, so the card still verifies.
+  for (const r of card.rows) if (r && r.issuer && r.issuer.kind === "site") r.imported = true;
+  return { ok: true, card, errors: [], failingRows: [] };
 }

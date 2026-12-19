@@ -1,9 +1,10 @@
 # Handoff Card 0.1
 
-Status: draft for discussion · revision 0.1.2, 19 December 2026 · Night Shift team
+Status: draft for discussion · revision 0.1.3, 20 December 2026 · Night Shift team
 Builds on: *Minimum Viable Specification for a Worldwide Agentic Web*, MVP Profile 0.2 (6 November 2026), cited as **[AW]** with its section numbers. An extension of [AW], not a new protocol (Appendix A). Reading time: about 10 minutes.
 
 **Changelog** (the data version stays `"hc": "0.1"`; details in `docs/spec_notes.md`).
+**0.1.3** (20 Dec 2026), from the first review: "remember" covers only the rows granted for the fields asked (HC-9); an answer only after rows were released (HC-18); site rows from a file are marked (HC-20); line breaks in the peer template (§5); limits on descriptors and URL field tags (HC-6, §3.1).
 **0.1.2** (19 Dec 2026), from the reference implementation and its conformance test (N10–N21): log members and `sent_sha256`, meaning of `allow`/`partial` (§3.4); peer consent in two steps, further hops, a peer's own actions (§4.2); nothing for a peer without a descriptor (§7.1); choosing a card host, `card_host` (§7.2); one append per request (HC-18); framing without headers (HC-17); contact warning for European addresses (§9); test hooks and test limits (§10, Appendix B); shorter examples.
 **0.1.1**: chain view for `prev`, deleted rows, import, request id format, COOP, window opening, bridge messages, log values (N1–N8). **0.1**: first draft.
 
@@ -52,7 +53,7 @@ A card is a JSON document with media type `application/vnd.handoff-card+json`.
 
 ### 3.1 Rows
 - **HC-1** Every row MUST have `id` (unique in the card), `field`, `text`, `issuer`, `issued` (RFC 3339 UTC), `lock` and `sha256`; `prev` is optional.
-- `text` is plain UTF-8, at most 4096 bytes, never markup. `field` is one of `device`, `item`, `fault`, `tried`, `goal`, `place`, `time`, `contact`, `note`, `answer`, or starts with `x-`, or is an absolute URL. Sites match rows by `field`; the holder may relabel freely.
+- `text` is plain UTF-8, at most 4096 bytes, never markup. `field` is one of `device`, `item`, `fault`, `tried`, `goal`, `place`, `time`, `contact`, `note`, `answer`, or starts with `x-`, or is an absolute `http`, `https` or `urn` URL. Sites match rows by `field`; the holder may relabel freely.
 - **HC-2** `sha256` MUST be the lowercase hex SHA-256 of the UTF-8 bytes of `text`. `prev` SHOULD be the `sha256` of the RFC 8785 canonical JSON of the previous row restricted to `id`, `issuer`, `issued`, `sha256`, `prev` and `truncated` (`null` for the first): a tamper-evident chain that the allowed changes (deletion, `lock`, relabelling) do not break. Rows are append-only; a correction is a new row. Deletion empties `text` and sets `"deleted": true`, keeping `sha256`. Signed rows (SD-JWT style, RFC 9901) are left to a later version.
 
 ### 3.2 Issuer and provenance
@@ -78,14 +79,14 @@ A site says what it wants and why: in its `agent-manifest.json` as optional per-
     "optional": [ { "field": "tried" } ], "returns": "answer" } }
 ```
 
-- **HC-6** A request MUST carry `purpose` (at most 200 characters) and at least one entry in `wants` or `optional`. The card host MUST show the purpose and the requesting origin before any row is released.
+- **HC-6** A request MUST carry `purpose` (at most 200 characters) and at least one entry in `wants` or `optional`, at most 32 together; `purpose` and `why` MUST NOT contain bidirectional or invisible format characters (U+061C, U+200B–U+200F, U+202A–U+202E, U+2060–U+2069, U+FEFF). Each `why` SHOULD be shown next to its row. The card host MUST show the purpose and the requesting origin before any row is released.
 - **HC-7** The card host MUST NOT reveal which fields or rows exist, and MUST return the same shape for "declined" and "nothing matching" (empty rows, `status: "none"`).
 
 ### 4.2 Consent
 Handoff consent is layered on [AW] consent, not a replacement for it.
 
 - **HC-8** Before any row leaves, the holder MUST see the requesting origin, the purpose and the exact text of each row proposed, each with its own toggle. `wants` rows start selected, `optional` rows unselected, locked rows greyed and not selectable. The holder MAY add a note; it becomes a holder row.
-- **HC-9** A grant covers one request id and one destination: the origin and, in the peer binding, the exact network URL ([AW] §5 "Destination-scoped private-context policies"). Released rows MUST NOT go to another origin, or to the same origin for a new request, without a new grant. "Remember for this origin" MAY skip the dialog for the session only ([AW] §5 "Consent before contact") and MUST still apply locks and the log.
+- **HC-9** A grant covers one request id and one destination: the origin and, in the peer binding, the exact network URL ([AW] §5 "Destination-scoped private-context policies"). Released rows MUST NOT go to another origin, or to the same origin for a new request, without a new grant. "Remember for this origin" MAY skip the dialog for the session only ([AW] §5 "Consent before contact") and MUST still apply locks and the log. It MUST cover only the rows the holder granted, for the fields that request named, to that destination: a request that names another field or would offer a row the dialog did not show then MUST open the dialog again.
 - **Peer binding, two steps in one dialog.** The rows to offer come from the peer's descriptor, readable only after contact, and [AW] puts consent before contact. The dialog SHOULD first name origin and network and say nothing from the card is sent; after "Continue" the runtime reads the peer's public files and the same dialog shows purpose and rows. Declining at either step sends no card line.
 - **Further hops.** Each hop the peer makes repeats [AW] origin consent ("Per hop policy") and gets **no** card rows without its own grant. A runtime SHOULD refuse a further hop whose text carries the Handoff header or a released row verbatim; this check is textual and misses a reworded row (§9). A peer's own site actions on its own origin are not a further hop.
 
@@ -95,7 +96,7 @@ Handoff consent is layered on [AW] consent, not a replacement for it.
 
 - **HC-10** The outgoing request (request text in the peer binding, row payload in the embed binding) MUST be assembled by deterministic code from the fixed template, the granted rows' `field` and `text` verbatim, and the holder's own note if added. Nothing else.
 - **HC-11** A model MAY propose rows as a list of ids. The card host MUST show it as a suggestion in the consent dialog and drop any id that is locked, unknown or not granted. The model's own words MUST NOT be in the outgoing request.
-- Peer-binding template (normative): a header line, then `field: text` per granted row.
+- Peer-binding template (normative): a header line, then `field: text` per granted row. A line break inside `text` (CR, LF, CRLF, U+2028, U+2029) MUST be written as LF followed by two spaces, so no row can start a header or a `field:` line of its own.
 
 ```
 [Handoff Card 0.1 · request q7Hc2mX0bR4tLw9eKpZ1aQ · purpose: <descriptor purpose>]
@@ -140,7 +141,7 @@ The component exposes `HandoffCard.request(descriptor)` and `HandoffCard.append(
 
 - **HC-16** Bridge messages MUST use `postMessage` with an exact target origin, and both sides MUST check `event.origin` on every message, ignore any other origin, and refuse an opaque origin (`"null"`), which cannot be named on a row.
 - **HC-17** The card host's consent and card pages MUST refuse to be framed (`Content-Security-Policy: frame-ancestors 'none'`). A `<meta>` CSP cannot carry it, so a card host needs hosting that sends headers; pages SHOULD also refuse to render when framed.
-- **HC-18** Each request MUST carry a fresh random id of at least 96 bits, written as 16 to 128 base64url characters (16 random bytes give 22). The card host MUST reject a reused id, an append for a request not open from that origin, and a second append for the same request.
+- **HC-18** Each request MUST carry a fresh random id of at least 96 bits, written as 16 to 128 base64url characters (16 random bytes give 22). The card host MUST reject a reused id, an append for a request not open from that origin, and a second append for the same request. A request is open only after it released at least one row (`status: "ok"`); after `none` an append is rejected like any other.
 - **Public file.** `/.well-known/handoff-card.json` says what an origin does with cards: a card host lists `"host": { "hc": ["0.1"], "bridge": "/hc/0.1/bridge.html" }`; a requesting site lists `"requests": [ <descriptors> ]`. Anyone can read what a site will ask for before visiting it.
 - **Choosing a card host.** The holder chooses. A site MAY suggest a default (`"card_host": { "default": "<origin>", "holder_may_choose": true }`) and MUST let the holder enter another. Before using it, the component MUST read that origin's public file, require `host.hc` to contain `"0.1"` and `host.bridge` on the same origin, then open that bridge and check `event.origin` against it.
 
@@ -148,7 +149,7 @@ The component exposes `HandoffCard.request(descriptor)` and `HandoffCard.append(
 
 - Cards, descriptors and messages carry `hc` as `MAJOR.MINOR`; minor versions only add optional fields. Extensions use `x-` keys or field tags, or absolute URLs.
 - **HC-19** An implementation MUST ignore and preserve unknown fields, and MUST fail closed with a visible error (nothing sent, nothing written) on an unsupported major version, a malformed card or message, a row whose `sha256` does not match its `text` (deleted rows excepted), or a destination without a grant ([AW] §5 "Fail closed").
-- **HC-20** Export MUST produce the full card with its log as one JSON file; import MUST verify every `sha256` and the `prev` chain, show every failing row, and MUST NOT import a card with one. This is also the escape hatch from any single card host.
+- **HC-20** Export MUST produce the full card with its log as one JSON file; import MUST verify every `sha256` and the `prev` chain, show every failing row, and MUST NOT import a card with one. Whoever wrote the file chose every `issuer.origin` in it: import MUST mark each `site` row `"imported": true` (outside the hash and the chain), and the card host MUST show it as "came in a file, address not checked" wherever it shows that origin, to the holder and to a model. This is also the escape hatch from any single card host.
 - Later: signed rows, verified attributes, sync, revocation, a field registry, [AW] §7 versioning integrity.
 
 ## 9. Security considerations
@@ -178,7 +179,7 @@ Roles: **card host** (CH), **requesting site** (RS), **runtime** (RT, peer bindi
 | HC-6 | Request has purpose; shown with origin before release | ● | ● | |
 | HC-7 | No field enumeration; decline and none look the same | ● | | |
 | HC-8 | Per-row consent with exact text; locked not selectable | ● | | ● |
-| **HC-9** core | Grant per request and destination; session memory only | ● | | ● |
+| **HC-9** core | Grant per request and destination; session memory only, for the granted rows only | ● | | ● |
 | **HC-10** core | Outgoing request assembled by code from granted rows only | ● | | ● |
 | HC-11 | Model proposes ids only; its words never leave | ● | | ● |
 | HC-12 | `handoff` private-context field only granted rows, no forwarding | | | ● |
@@ -202,9 +203,9 @@ Roles: **card host** (CH), **requesting site** (RS), **runtime** (RT, peer bindi
 | §3.2 Local execution, Consent, Result return, Per hop policy | peer binding, §4.2, §6 |
 | §3.3 manifest metadata; origin-scoped storage | `handoff` descriptor; card on the card host origin |
 | §3.1 local site actions; §7 cross-site browser actions | `request`/`append` as site actions; the bridge as transport |
-| §5 Untrusted instructions; Private context by exception; User-owned writes; Observable execution; Fail closed | HC-21; HC-10 to HC-12; HC-14; HC-5; §6 |
+| §5 Untrusted instructions; Private context by exception; User-owned writes; Observable execution; Fail closed | HC-21; HC-10 to HC-12; HC-14; HC-5; HC-19 (§8) |
 | §7 "Additional work": sly_data transport, consent policies, conformance tests | Handoff Card is a candidate extension for these three |
 
 ## Appendix B. Test hooks (informative)
 
-A card host opts in to the full test by using the reference element ids and may name its case assistant as `host.assistant` in its public file. Card page: `#import`, `#export`, `#saw`, `#errors`. Consent window: `input[data-row]`, `#hc-share`, `#hc-decline`, `#hc-origin`, `#hc-purpose`; answer: `#hc-answer`, `#hc-add`, `#hc-skip`. Case assistant: `#ns-input`, `#ns-send`, `#hc-contact-allow`, `#hc-box`, trace at `window.__nsweb.trace`.
+A card host opts in to the full test by using the reference element ids and may name its case assistant as `host.assistant` in its public file. Card page: `#import`, `#export`, `#saw`, `#errors`. Consent window: `input[data-row]`, `#hc-share`, `#hc-decline`, `#hc-origin`, `#hc-purpose`, `#hc-remember`; answer: `#hc-answer`, `#hc-add`, `#hc-skip`. Case assistant: `#ns-input`, `#ns-send`, `#hc-contact-allow`, `#hc-box`, trace at `window.__nsweb.trace`.

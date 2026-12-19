@@ -458,6 +458,25 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     all_in = json.dumps(drv.evaluate("() => window.__hcRec"))
     res.add(4, not case.canaries_in(all_in), "a locked row forced into the dialog's form is still not released")
 
+    # HC-9: "remember for this origin" covers only the lines granted; a request for a new field opens the dialog
+    R1 = new_id()
+    drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": R1, "descriptor": {"hc": HC, "purpose": "hc_test: remember", "wants": [{"field": "device"}]}})
+    if has(br, "#hc-share:not([disabled])", 5000) and has(br, "#hc-remember", 800):
+        br.check("#hc-remember")
+        br.click("#hc-share")
+        wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.request === id)", 4, R1)
+        R2 = new_id()
+        drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": R2, "descriptor": {"hc": HC, "purpose": "hc_test: remember", "wants": [{"field": "device"}, {"field": "fault"}, {"field": "goal"}]}})
+        asked = has(br, "#hc-share:not([disabled])", 5000)
+        early = got_from(drv, origin, "response", R2)
+        res.add(9, asked and not early, "after \"remember\", a request for a new field opens the dialog; nothing is released before it"
+                if asked and not early else f"after \"remember\", a new field was released without a dialog: {early[0].get('rows') if early else 'no dialog'}")
+        if asked:
+            br.click("#hc-decline")
+            wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.request === id)", 4, R2)
+    elif has(br, "#hc-share:not([disabled])", 500):
+        br.click("#hc-decline")
+
     # HC-18: reused id, malformed id, append for a request that was never opened
     n0 = len(drv.evaluate("() => window.__hcRec"))
     drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": A, "descriptor": desc})
@@ -504,11 +523,24 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     if has(br, "#hc-add"):
         br.click("#hc-add")
     wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'append-result' && m.data.request === id)", arg=D)
-    # decline path on request B
-    drv.evaluate("m => send(m)", {"hc": HC, "type": "append", "request": B, "text": "hc_test answer the holder declines"})
+    # an answer to a request that released nothing (B: nothing matching) is refused (HC-18)
+    drv.evaluate("m => send(m)", {"hc": HC, "type": "append", "request": B, "text": "hc_test answer after nothing was shared"})
+    nb = wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'append-result' && m.data.request === id)", 4, B)
+    shown_b = has(br, "#hc-add", 800)
+    res.add(18, not shown_b and (not nb or nb["data"].get("status") == "error"), "an answer to a request that released nothing is refused"
+            if not shown_b else "an answer to a request that released nothing was offered for the card")
+    if shown_b:
+        br.click("#hc-skip")
+    # decline path on a fresh request that released a line
+    G = new_id()
+    drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": G, "descriptor": {"hc": HC, "purpose": "hc_test: decline answer", "wants": [{"field": "device"}]}})
+    if has(br, "#hc-share:not([disabled])", 3000):
+        br.click("#hc-share")
+    wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'response' && m.data.request === id)", 6, G)
+    drv.evaluate("m => send(m)", {"hc": HC, "type": "append", "request": G, "text": "hc_test answer the holder declines"})
     if has(br, "#hc-skip"):
         br.click("#hc-skip")
-    dec = wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'append-result' && m.data.request === id)", arg=B)
+    dec = wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'append-result' && m.data.request === id)", arg=G)
     res.add(14, bool(dec) and dec["data"].get("status") == "declined", "holder can decline an answer")
     # a site cannot change, delete, lock or unlock rows
     for t, extra in (("update", {"row": "r1", "text": "changed"}), ("delete", {"row": "r2"}), ("lock", {"row": "r4", "lock": False}), ("unlock", {"row": "r4"})):

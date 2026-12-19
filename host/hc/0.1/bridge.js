@@ -16,8 +16,8 @@ const showError = (code, msg) => { errors.textContent = (errors.textContent ? er
 
 // "Remember" choices live only as long as this window (sessionStorage of this tab).
 const session = {
-  get: k => { try { return sessionStorage.getItem("hc." + k) === "1"; } catch { return false; } },
-  set: (k, v) => { try { sessionStorage.setItem("hc." + k, v ? "1" : "0"); } catch {} },
+  get: k => { try { return JSON.parse(sessionStorage.getItem("hc." + k)); } catch { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem("hc." + k, JSON.stringify(v)); } catch {} },
 };
 
 const site = new URLSearchParams(location.search).get("site");

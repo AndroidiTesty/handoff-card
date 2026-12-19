@@ -61,6 +61,19 @@ test("HC-9 remembered grant is per origin + network URL", async () => {
   assert.equal(dialogs, 2, "a second network on the same origin needs its own grant");
 });
 
+test("HC-9 peer remember covers only the lines granted: a new field asks again (N1)", async () => {
+  let dialogs = 0;
+  const { h } = await setup({ consentPeer: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; } });
+  const first = await h.beforePeerCall(peer);
+  const same = await h.beforePeerCall(peer);
+  assert.equal(dialogs, 1);
+  assert.deepEqual(same.rows, first.rows);
+  // the peer publishes a wider descriptor later (the runtime reads it again on every call)
+  const wider = { networks: [{ name: "repair_advice", handoff: { ...MANIFEST.networks[0].handoff, wants: [{ field: "fault" }, { field: "tried" }, { field: "device" }] } }] };
+  await h.beforePeerCall({ ...peer, manifest: wider });
+  assert.equal(dialogs, 2, "a new field opens the dialog even after remember");
+});
+
 test("HC-13/HC-14/HC-3 answer stored verbatim with origin and network from the runtime, after confirmation", async () => {
   const { h, store, cardId, seen } = await setup();
   const call = await h.beforePeerCall(peer);

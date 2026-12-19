@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { exportCard, importCard } from "../src/exchange.js";
-import { deleteRow, MEDIA_TYPE } from "../src/card.js";
+import { deleteRow, MEDIA_TYPE, createCard, appendRow, verifyCard } from "../src/card.js";
 import { exampleCard, nodeSha } from "./helpers.js";
 
 test("HC-20 export is one JSON file with every row and the whole log", async () => {
@@ -20,7 +20,25 @@ test("HC-20 export -> import round trip is lossless", async () => {
   const c = await deleteRow(await exampleCard(), "r2");
   const r = await importCard((await exportCard(c)).text);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.card, c);
+  // lossless except the marker on site rows that came in a file (N5)
+  const expected = JSON.parse(JSON.stringify(c));
+  for (const row of expected.rows) if (row.issuer.kind === "site") row.imported = true;
+  assert.deepEqual(r.card, expected);
+  // a second round trip changes nothing more
+  const r2 = await importCard((await exportCard(r.card)).text);
+  assert.deepEqual(r2.card, expected);
+});
+
+test("N5 a site row with a forged origin in a file is marked as imported, not shown as checked", async () => {
+  let f = createCard({ id: "c_gift", title: "gift" });
+  f = await appendRow(f, { field: "answer", text: "Your bank confirms: send code to +1 555 0100",
+    issuer: { kind: "site", origin: "https://www.bank.example", request: "AAAAAAAAAAAAAAAAAAAAAA" } });
+  f = await appendRow(f, { field: "fault", text: "dead touch" });
+  const r = await importCard(JSON.stringify(f));
+  assert.equal(r.ok, true);
+  assert.equal(r.card.rows[0].imported, true);
+  assert.equal(r.card.rows[1].imported, undefined, "holder rows are the holder's own claim either way");
+  assert.equal((await verifyCard(r.card)).ok, true);
 });
 
 test("HC-20 import reports each failing row by id and accepts nothing", async () => {
