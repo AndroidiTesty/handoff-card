@@ -1,0 +1,26 @@
+Handoff Card 0.1 conformance test · http://127.0.0.4:8704
+roles: requesting site · browser msedge 159.0.4402.72 with REAL flags (popup blocking and storage partitioning on)
+HC-1   N/A  Row has all required members — role not tested (CH)
+HC-2   N/A  sha256 correct; append-only; deletion keeps hash; prev chain — role not tested (CH)
+HC-3   N/A  Site provenance from browser/runtime, not payload — role not tested (CH, RT)
+HC-4 * N/A  Locked rows never leave; lock changes only in card UI — role not tested (CH, RT)
+HC-5 * N/A  Disclosure log and "what each site saw" — role not tested (CH)
+HC-6   PASS Request has purpose; shown with origin before release — descriptor "Check whether parts for your device are " valid; manifest descriptor of parts_desk valid; the page's one-line descriptor has a purpose and wants; the page's request is declared in /.well-known/handoff-card.json; card host showed this site's origin and purpose before release
+HC-7   N/A  No field enumeration; decline and none look the same — role not tested (CH)
+HC-8   N/A  Per-row consent with exact text; locked not selectable — role not tested (CH, RT)
+HC-9 * N/A  Grant is per request and destination — role not tested (CH, RT)
+HC-10* N/A  Outgoing request assembled by code from granted rows only — role not tested (CH, RT)
+HC-11  N/A  Model proposes ids only; its words never leave — role not tested (CH, RT)
+HC-12  N/A  handoff private-context field only granted rows — role not tested (RT)
+HC-13* N/A  Answer stored verbatim, capped, not rewritten — role not tested (CH, RT)
+HC-14  N/A  Holder confirms site rows; sites cannot edit rows — role not tested (CH)
+HC-15  PASS Unknown append outcome shown, not retried — window closed during an append: outcome 'unknown', not retried; the unknown outcome is shown on the page
+HC-16  PASS Exact target origin; event.origin checked; opaque refused — a response posted from another origin is ignored; the genuine response from the card host is accepted; from an opaque origin (sandboxed frame) no consent dialog and no rows
+HC-17  N/A  Consent pages not frameable — role not tested (CH)
+HC-18  PASS Fresh request id; reuse and foreign appends rejected — request id of 22 base64url characters (132 bits, at least 96); a new request gets a new id
+HC-19* PASS Unknown fields kept; unknown major, bad card, bad hash: fail closed — descriptor version 0.x; a response with an unknown major version is ignored
+HC-20  N/A  Export full card; import verifies chain — role not tested (CH)
+HC-21  N/A  Rows rendered as text, quoted for models, cannot steer grants — role not tested (CH, RT)
+info: embed component from http://127.0.0.1:8701/hc/0.1/handoff.js, card host http://127.0.0.1:8701
+core: yes  (* = core: HC-4, 5, 9, 10, 13, 19; 1 apply to these roles)
+Handoff Card 0.1: yes  (5 pass, 0 fail, 0 not checkable here, of 5 that apply)

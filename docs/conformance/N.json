@@ -1,0 +1,6 @@
+{
+ "origin": "http://127.0.0.7:8707",
+ "adopted": false,
+ "reason": "missing /.well-known/handoff-card.json",
+ "http": 404
+}

@@ -1,0 +1,2 @@
+Handoff Card 0.1 conformance test · http://127.0.0.7:8707
+not adopted: missing /.well-known/handoff-card.json (HTTP 404)

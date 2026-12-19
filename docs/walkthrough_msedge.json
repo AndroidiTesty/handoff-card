@@ -58,11 +58,11 @@
   },
   "HC-3/HC-13 answer row verbatim, written by S": {
    "ok": true,
-   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T21:51:10Z\n\tunlocked\tdelete"
+   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T22:07:35Z\n\tunlocked\tdelete"
   },
   "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
    "ok": true,
-   "detail": "http://127.0.0.2:8702\n2026-12-19T21:51:10Z · allow · embed · request nY88Qu0iZSAox4SAqbfomg\n[{\"field\":\"device\",\"text\":\"Acme Phone 7\"},{\"field\":\"fault\",\"text\":\"Touch does not respond in the bottom third of the screen.\"},{\"field\":\"tried\",\"text\":\"Restart; safe mode; screen protector removed.\"}]\n✓ matches the fingerprint logged when it was sent"
+   "detail": "http://127.0.0.2:8702\n2026-12-19T22:07:35Z · allow · embed · request cQMGPo5oVcIQhEamTMMyBA\n[{\"field\":\"device\",\"text\":\"Acme Phone 7\"},{\"field\":\"fault\",\"text\":\"Touch does not respond in the bottom third of the screen.\"},{\"field\":\"tried\",\"text\":\"Restart; safe mode; screen protector removed.\"}]\n✓ matches the fingerprint logged when it was sent"
   },
   "peer: contact consent names origin P before any card line": {
    "ok": true
@@ -73,14 +73,14 @@
   },
   "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
    "ok": true,
-   "detail": "[Handoff Card 0.1 · request 2LDVKrca5gJOvPWuVkRgGA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+   "detail": "[Handoff Card 0.1 · request 3AVR0dFuLcGvWNEs2zjyrA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
   },
   "no private context handed to P": {
    "ok": true,
    "detail": [
     {
      "peerOrigin": "127.0.0.3:8703",
-     "text": "[Handoff Card 0.1 · request 2LDVKrca5gJOvPWuVkRgGA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "text": "[Handoff Card 0.1 · request 3AVR0dFuLcGvWNEs2zjyrA · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
      "sly": []
     }
    ]

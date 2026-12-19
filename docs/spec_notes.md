@@ -95,3 +95,16 @@ N1-N8 are now in SPEC 0.1.1. These notes are new; SPEC is not changed for them.
 
 ## N19 · Scripted demo model (plan §6, the path without a key)
 - The runtime's generic mock answered "(mock summary) Based on the tools I consulted: …". Each demo agent now carries `x-scripted` (tool calls in order, answer templates). Used only with the `browser://mock` router; a real model ignores it. The answers come from the sites' fixed tables, so the scripted path shows what the sites compute, not what a model would say. Patch: `host/runtime/HANDOFF_PATCH.md`.
+
+# Step 8 (task #4269): the conformance test
+
+## N20 · Test hooks: what `hc_test.py` needs from a card host
+- SPEC §10 promises "one script, pointed at any URL". A requesting site and the card host's public files can be tested with no help (they are a protocol). The card host's *holder* side cannot: the test must import a card with canary lines and answer consent dialogs, and SPEC defines no machine interface for that.
+- **Code:** `hc_test.py` drives the card host through the element ids of the reference card host: card page `#import` (file input), `#export`, `#saw`, `#errors`; consent window `input[data-row]`, `#hc-share`, `#hc-decline`, `#hc-origin`, `#hc-purpose`; answer `#hc-answer`, `#hc-add`, `#hc-skip`; assistant (runtime role) `#ns-input`, `#ns-send`, `#hc-contact-allow`, `#hc-box`, the runtime's `window.__nsweb.trace`. A card host without them gets **N/A, not PASS** for those checks, and `/.well-known` can name its assistant as `host.assistant`.
+- **Suggested:** an informative appendix "Test hooks" listing these ids, so another card host can opt in to the full test.
+
+## N21 · What the test does not prove
+- HC-12 forwarding (a further network named in an allow rule) and HC-19 "a destination without a grant" are checked only as far as our runtime shows them (no private context to the peer; a second hand-off asks again).
+- HC-15 in the peer binding is N/A: the answer comes back on the runtime's tool-result path, there is no separate transport that can be lost.
+- HC-16 "exact target origin": seen from outside as "a window opened for another origin delivers nothing to us and ignores us"; a component that posts to `"*"` is caught only if it also accepts forged answers (the broken site X does both).
+- The opaque-origin check of a component uses a sandboxed frame; a `file://` page is not opened (Playwright's `file://` has other rules).

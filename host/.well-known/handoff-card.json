@@ -1,9 +1,12 @@
 {
   "hc": "0.1",
   "host": {
-    "hc": ["0.1"],
+    "hc": [
+      "0.1"
+    ],
     "bridge": "/hc/0.1/bridge.html",
-    "component": "/hc/0.1/handoff.js"
+    "component": "/hc/0.1/handoff.js",
+    "assistant": "/assistant.html"
   },
   "note": "Demo card host of the Handoff Card 0.1 reference implementation. Cards live only in the holder's browser on this origin."
 }

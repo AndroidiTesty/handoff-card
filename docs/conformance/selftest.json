@@ -1,0 +1,54 @@
+{
+ "browser": "msedge",
+ "all_ok": true,
+ "runs": [
+  {
+   "site": "H",
+   "url": "http://127.0.0.1:8701",
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "summary": "roles CH+RT · core yes · 0.1 yes · 21 pass, 0 fail, 0 n/a of 21"
+  },
+  {
+   "site": "S",
+   "url": "http://127.0.0.2:8702",
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "summary": "roles RS · core yes · 0.1 yes · 5 pass, 0 fail, 0 n/a of 5"
+  },
+  {
+   "site": "D",
+   "url": "http://127.0.0.4:8704",
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "summary": "roles RS · core yes · 0.1 yes · 5 pass, 0 fail, 0 n/a of 5"
+  },
+  {
+   "site": "P",
+   "url": "http://127.0.0.3:8703",
+   "exit": 0,
+   "expected": 0,
+   "ok": true,
+   "summary": "roles RS · core yes · 0.1 yes · 2 pass, 0 fail, 3 n/a of 5"
+  },
+  {
+   "site": "N",
+   "url": "http://127.0.0.7:8707",
+   "exit": 2,
+   "expected": 2,
+   "ok": true,
+   "summary": "not adopted: missing /.well-known/handoff-card.json"
+  },
+  {
+   "site": "X",
+   "url": "http://127.0.0.6:8706",
+   "exit": 1,
+   "expected": 1,
+   "ok": true,
+   "summary": "roles RS · core no · 0.1 no · 0 pass, 5 fail, 0 n/a of 5"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "hc": "0.1",
+  "requests": [
+    { "hc": "0.1", "wants": [], "returns": "answer" }
+  ],
+  "note": "Made non-conforming on purpose: the negative test of hc_test.py. The descriptor has no purpose and asks for nothing."
+}
