@@ -1,0 +1,8 @@
+{
+ "brand": "Probe invalid",
+ "networks": [ { "name": "invalid_front", "front_man": "invalid_front", "hocon": "./invalid.network.json", "description": "probe" } ],
+ "llm_router": { "base_url": "browser://mock", "mock": true, "byok_router": "https://api.otari.ai/api/v1" },
+ "allowed_peers": [],
+ "peer_policy": { "mode": "closed", "deny_origins": [] },
+ "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": true }
+}

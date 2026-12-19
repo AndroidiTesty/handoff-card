@@ -1,0 +1,8 @@
+{
+ "brand": "Probe consent",
+ "networks": [ { "name": "consent_front", "front_man": "consent_front", "hocon": "./consent.network.json", "description": "probe" } ],
+ "llm_router": { "base_url": "browser://mock", "mock": true, "byok_router": "https://api.otari.ai/api/v1" },
+ "allowed_peers": ["http://127.0.0.4:8704"],
+ "peer_policy": { "mode": "closed", "deny_origins": [] },
+ "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": true }
+}

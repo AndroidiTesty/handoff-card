@@ -1,0 +1,304 @@
+{
+ "browser": "msedge",
+ "all_ok": true,
+ "passed": 17,
+ "total": 17,
+ "checks": {
+  "consent: declined, the visitor was asked and nothing reached the peer origin": {
+   "ok": true,
+   "detail": {
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "requests_to_peer": 0,
+    "shown": "(mock summary) Based on the tools I consulted: The user declined to contact 127.0.0.4:8704. Proceed without it and note that to the user."
+   }
+  },
+  "consent: allowed, the visitor was asked before the first request to the peer, then the peer ran here": {
+   "ok": true,
+   "detail": {
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "requests_to_peer": 25
+   }
+  },
+  "private context: without an allow rule the peer gets no field and never sees the value": {
+   "ok": true,
+   "detail": [
+    []
+   ]
+  },
+  "private context: an allow rule naming case_ref hands exactly that field, the other value stays": {
+   "ok": true,
+   "detail": [
+    [
+     "case_ref"
+    ]
+   ]
+  },
+  "limits: an invalid network is stopped with a visible error and no peer run is reported ok": {
+   "ok": true,
+   "detail": {
+    "shown": "load stopped: Network 'invalid_front' (127.0.0.8:8708) failed validation: Agent 'invalid_front' references missing tool 'ghost_agent'.",
+    "trace_errors": [
+     "compile: Network 'invalid_front' (127.0.0.8:8708) failed validation: Agent 'invalid_front' references missing tool 'ghost_agent'."
+    ]
+   }
+  },
+  "limits: a composition cycle is stopped with a visible error and no peer run is reported ok": {
+   "ok": true,
+   "detail": {
+    "shown": "(mock) I have no grounded tool output to summarize for this request.",
+    "trace_errors": [
+     "composition_skip: already visited in this request"
+    ]
+   }
+  },
+  "limits: a request over the third-party call limit is stopped with a visible error and no peer run is reported ok": {
+   "ok": true,
+   "detail": {
+    "shown": "(mock summary) Based on the tools I consulted: Error from tool 'net_1': No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network. Error from tool 'net_2': No published network named 'net_2' at 127.0.0.4:8704",
+    "trace_errors": [
+     "remote_fetch: No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network.",
+     "remote_fetch: No published network named 'net_2' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_2' at 127.0.0.4:8704; refusing to run a different network.",
+     "remote_fetch: No published network named 'net_3' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_3' at 127.0.0.4:8704; refusing to run a different network."
+    ]
+   }
+  },
+  "limits: a peer origin not in allowed_peers is stopped with a visible error and no peer run is reported ok": {
+   "ok": true,
+   "detail": {
+    "shown": "(mock summary) Based on the tools I consulted: Error from tool 'other_network': Policy: 127.0.0.9:8709 is not in denied_front's allowed_peers; refusing to contact it.",
+    "trace_errors": [
+     "tool: Policy: 127.0.0.9:8709 is not in denied_front's allowed_peers; refusing to contact it."
+    ]
+   }
+  },
+  "limits: the denied origin was never contacted": {
+   "ok": true
+  },
+  "cycle: the visitor sees in the chat that the looping call was skipped (not only in the runtime log)": {
+   "ok": true,
+   "detail": "Not called: http://127.0.0.8:8708/fx/cycle/cycle_front is already part of this request, so calling it again would be a loop (already visited in this request)."
+  },
+  "BYOK: with the visitor's key the page runs a live model (not the scripted demo)": {
+   "ok": true,
+   "detail": {
+    "mock": false,
+    "mode": "live model (your key)"
+   }
+  },
+  "BYOK: P's network ran on the visitor's provider and answered": {
+   "ok": true,
+   "detail": {
+    "peer": true,
+    "peerModelCalls": 4,
+    "modelCalls": 8,
+    "routers": [
+     "api.otari.ai"
+    ]
+   }
+  },
+  "BYOK: the visitor allowed D, and D's network ran in this browser on the same router (its agents made model calls)": {
+   "ok": true,
+   "detail": {
+    "asked": "🔗 Contact Parts desk on your behalf?\n127.0.0.4:8704 · est. ~168 tokens\n“probe request: is a repair worth it?”\nAllow\nAlways allow\nDecline",
+    "peer_model_calls": 4
+   }
+  },
+  "BYOK: every model call went to the provider with the key as Authorization": {
+   "ok": true,
+   "detail": {
+    "provider_requests": 10,
+    "model_calls": 8
+   }
+  },
+  "BYOK: requests carrying the key to our servers (P, D, any header, cookie, URL or body): 0": {
+   "ok": true,
+   "detail": {
+    "requests_to_our_origins": 101,
+    "with_key": 0,
+    "to_D": 25
+   }
+  },
+  "BYOK: no cookie holds the key and the runtime trace (exportable) does not contain it": {
+   "ok": true,
+   "detail": {
+    "cookies_with_key": [],
+    "trace_has_key": false
+   }
+  },
+  "BYOK: no page errors": {
+   "ok": true,
+   "detail": []
+  }
+ },
+ "detail": {
+  "cases": {
+   "consent_decline": {
+    "case": "consent_decline",
+    "shown": "(mock summary) Based on the tools I consulted: The user declined to contact 127.0.0.4:8704. Proceed without it and note that to the user.",
+    "trace_errors": [],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "peer_fetched_ok": false,
+    "requests_to_peer": 0,
+    "page_errors": []
+   },
+   "consent_allow": {
+    "case": "consent_allow",
+    "shown": "(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"Parts Desk: we have no parts listed for that device.\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.4:8704\",\"network\":\"parts_desk\",\"agent\":\"parts_desk\",\"invocation\":\"cruse-2\"}}",
+    "trace_errors": [],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "peer_fetched_ok": true,
+    "requests_to_peer": 25,
+    "page_errors": []
+   },
+   "private_default": {
+    "case": "private_default",
+    "shown": "(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"Parts Desk: we have no parts listed for that device.\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.4:8704\",\"network\":\"parts_desk\",\"agent\":\"parts_desk\",\"invocation\":\"cruse-2\"}}",
+    "trace_errors": [],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "peer_fetched_ok": true,
+    "keys_handed_to_peer": [
+     []
+    ],
+    "peer_calls": 1,
+    "secret_value_in_peer_trace": false,
+    "requests_to_peer": 25,
+    "page_errors": []
+   },
+   "private_allowed": {
+    "case": "private_allowed",
+    "shown": "(mock summary) Based on the tools I consulted: {\"cruse\":1,\"text\":\"\",\"presentation\":null,\"source\":{\"origin\":\"127.0.0.4:8704\",\"network\":\"parts_desk\",\"agent\":\"parts_desk\",\"invocation\":\"cruse-2\"}}",
+    "trace_errors": [],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "peer_fetched_ok": true,
+    "keys_handed_to_peer": [
+     [
+      "case_ref"
+     ]
+    ],
+    "peer_calls": 1,
+    "secret_value_in_peer_trace": false,
+    "requests_to_peer": 20,
+    "page_errors": []
+   },
+   "invalid": {
+    "case": "invalid",
+    "shown": "load stopped: Network 'invalid_front' (127.0.0.8:8708) failed validation: Agent 'invalid_front' references missing tool 'ghost_agent'.",
+    "trace_errors": [
+     "compile: Network 'invalid_front' (127.0.0.8:8708) failed validation: Agent 'invalid_front' references missing tool 'ghost_agent'."
+    ],
+    "consents": [],
+    "peer_fetched_ok": false,
+    "matches_expected": true,
+    "requests_to_peer": 0,
+    "page_errors": []
+   },
+   "cycle": {
+    "case": "cycle",
+    "shown": "(mock) I have no grounded tool output to summarize for this request.",
+    "trace_errors": [
+     "composition_skip: already visited in this request"
+    ],
+    "consents": [],
+    "peer_fetched_ok": false,
+    "matches_expected": true,
+    "requests_to_peer": 0,
+    "page_errors": []
+   },
+   "budget": {
+    "case": "budget",
+    "shown": "(mock summary) Based on the tools I consulted: Error from tool 'net_1': No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network. Error from tool 'net_2': No published network named 'net_2' at 127.0.0.4:8704; refusing to run a different network. Error from tool 'net_3': No published network named 'net_3' at 127.0.0.4:8704; refusing to run a different network. Error from tool 'net_4': No published network named 'net_4' at 127.0.0.4:8704; refusing to run a different network. Skipped net_5: the per-query limit of 4 third-party calls was reached. Continue with avai",
+    "trace_errors": [
+     "remote_fetch: No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_1' at 127.0.0.4:8704; refusing to run a different network.",
+     "remote_fetch: No published network named 'net_2' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_2' at 127.0.0.4:8704; refusing to run a different network.",
+     "remote_fetch: No published network named 'net_3' at 127.0.0.4:8704; refusing to run a different network.",
+     "tool: No published network named 'net_3' at 127.0.0.4:8704; refusing to run a different network."
+    ],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     },
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 1
+     },
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 2
+     },
+     {
+      "peerOrigin": "127.0.0.4:8704",
+      "kind": "network",
+      "peerRequestsBefore": 3
+     }
+    ],
+    "peer_fetched_ok": false,
+    "matches_expected": true,
+    "requests_to_peer": 4,
+    "page_errors": []
+   },
+   "denied": {
+    "case": "denied",
+    "shown": "(mock summary) Based on the tools I consulted: Error from tool 'other_network': Policy: 127.0.0.9:8709 is not in denied_front's allowed_peers; refusing to contact it.",
+    "trace_errors": [
+     "tool: Policy: 127.0.0.9:8709 is not in denied_front's allowed_peers; refusing to contact it."
+    ],
+    "consents": [
+     {
+      "peerOrigin": "127.0.0.9:8709",
+      "kind": "network",
+      "peerRequestsBefore": 0
+     }
+    ],
+    "peer_fetched_ok": false,
+    "matches_expected": true,
+    "requests_to_peer": 0,
+    "page_errors": []
+   }
+  }
+ }
+}

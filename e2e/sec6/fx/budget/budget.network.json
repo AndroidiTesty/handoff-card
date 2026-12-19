@@ -1,0 +1,12 @@
+{
+ "llm_config": { "model_name": "probe-mock-model" },
+ "max_steps": 10,
+ "tools": [
+  {
+   "name": "budget_front",
+   "function": { "description": "Probe front agent.", "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "x" } }, "required": ["request"] } },
+   "instructions": "Call every tool once, then summarise.",
+   "tools": ["http://127.0.0.4:8704/net_1", "http://127.0.0.4:8704/net_2", "http://127.0.0.4:8704/net_3", "http://127.0.0.4:8704/net_4", "http://127.0.0.4:8704/net_5"]
+  }
+ ]
+}

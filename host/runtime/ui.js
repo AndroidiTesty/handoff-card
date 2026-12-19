@@ -530,6 +530,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const activeAgents = new Set();
   let routingViolation = false;
   let count = 0;
+  const shownSkips = new Set(); // Handoff Card: cycle notes already shown in the chat
   trace.addEventListener("event", (e) => {
     const ev = e.detail;
     count++;
@@ -582,6 +583,16 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       // stream chunk: append to the active bot bubble handled via onAnswerDelta
     } else if (ev.phase === "note") {
       addRow(rows, ev, "•");
+      // Handoff Card: a composition cycle was only a line in the runtime log; say it in the chat too.
+      if (ev.kind === "composition_skip" && !shownSkips.has(String(ev.target))) {
+        shownSkips.add(String(ev.target));
+        const note = document.createElement("div");
+        note.className = "ns-msg bot ns-skip";
+        note.setAttribute("role", "status");
+        note.textContent = `Not called: ${ev.target} is already part of this request, so calling it again would be a loop (${ev.reason || "cycle"}).`;
+        msgs.appendChild(note);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
     }
     renderNodes(nodesEl, net, activeAgents, activeOrigins);
     rows.parentElement.scrollTop = rows.parentElement.scrollHeight;

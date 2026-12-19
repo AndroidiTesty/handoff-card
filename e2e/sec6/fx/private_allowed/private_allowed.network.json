@@ -1,0 +1,13 @@
+{
+ "llm_config": { "model_name": "probe-mock-model" },
+ "max_steps": 4,
+ "tools": [
+  {
+   "name": "private_allowed_front",
+   "function": { "description": "Probe front agent.", "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "x" } }, "required": ["request"] } },
+   "instructions": "Call every tool once, then summarise.",
+   "tools": ["http://127.0.0.4:8704/parts_desk"],
+   "allow": { "to_downstream": { "sly_data": ["case_ref"] } }
+  }
+ ]
+}

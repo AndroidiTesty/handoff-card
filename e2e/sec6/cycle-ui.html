@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cycle in the runtime UI (test only)</title>
+<link rel="stylesheet" href="/assistant.css">
+</head>
+<body>
+<p>The cycle network from <code>fx/cycle</code> in the runtime's own chat UI: the visitor must see that a call was skipped, not only the runtime log.</p>
+<div id="agent-app">
+  <div data-ns-slot="header"></div>
+  <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+  <div data-ns-slot="settings"></div>
+</div>
+<script type="module">
+  import("/runtime/index.js").then(({ boot }) => boot("#agent-app", { originUrl: new URL("fx/cycle", location.href).href, sandboxWorkerUrl: "/runtime/sandbox-worker.js" }))
+    .then(b => { window.__site = b; });
+</script>
+</body>
+</html>

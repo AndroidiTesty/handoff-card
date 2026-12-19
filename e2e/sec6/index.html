@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>[AW] §6 runtime probe (test only, not part of any site)</title>
+<style>body{font:14px/1.4 system-ui;margin:16px;max-width:1100px} pre{white-space:pre-wrap;background:#f4f4f4;padding:8px}</style>
+</head>
+<body>
+<h1>[AW] §6 on the runtime this repo ships (host/runtime, with the Handoff Card patch)</h1>
+<p>One case per page load (<code>?case=</code>). Each case is a small network in <code>fx/</code>, run in this browser by the runtime with its built-in mock model (no key, no provider). The peer is the parts desk demo site on its own origin.</p>
+<pre id="out">running</pre>
+<script type="module">
+  import { Engine, TraceBus } from "/runtime/index.js";
+  const PEER = "127.0.0.4:8704";
+  const CASES = {
+    invalid: { expect: /failed validation|ghost_agent/i },
+    cycle: { expect: /already visited|cycle/i },
+    budget: { expect: /limit of 4 third-party calls/i },
+    denied: { expect: /not in .*allowed_peers|refusing to contact/i },
+    private_default: { sly: { secret_note: "PRIVATE-NOTE-123", case_ref: "A150-7" }, peerKeys: [] },
+    private_allowed: { sly: { secret_note: "PRIVATE-NOTE-123", case_ref: "A150-7" }, peerKeys: ["case_ref"] },
+    consent_decline: { fx: "consent", decision: "decline" },
+    consent_allow: { fx: "consent", decision: "allow" },
+  };
+  const name = new URLSearchParams(location.search).get("case");
+  const c = CASES[name];
+  const trace = new TraceBus();
+  const engine = new Engine({ originUrl: new URL(`fx/${c.fx || name}`, location.href).href, trace, sandboxWorkerUrl: "/runtime/sandbox-worker.js" });
+  const consents = [];
+  engine.onConsent = async (info) => {
+    // What the visitor is asked, and which requests had reached the peer before the answer (the
+    // Python side also counts them at the network level).
+    consents.push({ peerOrigin: info.peerOrigin, kind: info.kind, phase: info.phase,
+      peerRequestsBefore: performance.getEntriesByType("resource").filter(e => e.name.includes(PEER)).length });
+    return c.decision || "allow";
+  };
+  let shown = "", stage = "";
+  try {
+    stage = "load"; await engine.loadTop();
+    stage = "run"; shown = (await engine.runTurn("Probe request", { slyData: c.sly })).text;
+  } catch (error) { shown = `${stage} stopped: ${error.message || error}`; }
+  const errors = [...new Set(trace.events.filter(e => e.status === "error" || e.kind === "composition_limit" || e.kind === "composition_skip")
+    .map(e => `${e.kind}: ${e.error || e.reason}`))].slice(0, 6);
+  const peerFetchedOk = trace.events.some(e => e.kind === "remote_fetch" && e.phase === "end" && e.status === "ok");
+  const row = { case: name, shown: shown.slice(0, 600), trace_errors: errors, consents, peer_fetched_ok: peerFetchedOk };
+  if (c.peerKeys) {
+    const calls = trace.events.filter(e => e.kind === "remote_call" && e.phase === "start");
+    row.keys_handed_to_peer = calls.map(e => Object.keys(e.requestPayload?.sly_data || {}).sort());
+    row.peer_calls = calls.length;
+    row.secret_value_in_peer_trace = JSON.stringify(trace.events.filter(e => e.origin === PEER || e.peerOrigin === PEER)).includes("PRIVATE-NOTE-123");
+  }
+  if (c.expect) row.matches_expected = c.expect.test(shown + " " + errors.join(" "));
+  document.querySelector("#out").textContent = "RESULT " + JSON.stringify(row, null, 1);
+</script>
+</body>
+</html>
