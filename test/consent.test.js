@@ -111,3 +111,47 @@ test("contact warning (SPEC §9, SHOULD)", () => {
   assert.equal(looksLikeContact("I live at 12 Example Street"), true);
   assert.equal(looksLikeContact("Touch does not respond in the bottom third"), false);
 });
+
+test("contact warning: Czech and European addresses, no alarm on device and fault lines", () => {
+  const warn = [
+    "Display has a vertical line of dead pixels. I'm at Cejl 55, Brno, flat 12, during the day if the technician wants to look.",
+    "Cejl 55, Brno, flat 12",
+    "Lipová 14, 602 00 Brno, flat 3",
+    "Hybešova 42, 602 00 Brno, 2nd floor",
+    "Purkyňova 101, 612 00 Brno",
+    "Na Příkopě 12/3, Praha 1",
+    "Veveří 88a, Brno",
+    "send it to 602 00 Brno",
+    "Hauptstraße 5, 10115 Berlin",
+    "Hauptstraße 5",
+    "ul. Marszałkowska 10, Warszawa",
+    "12 rue de Rivoli, 75001 Paris",
+    "Rue de Rivoli 10",
+    "PSČ 60200",
+    "Wrote to support from sara.kolarova@mail.example, no reply",
+    "call 777 310 269 after five",
+    "+44 20 7946 0958",
+    "I live at 12 Example Street",
+  ];
+  const quiet = [
+    "Acme Phone 7",
+    "Acme Phone 7, blue",
+    "Acme Phone 7, 128 GB, black",
+    "Acme Phone 7 (model AP7-2025), bought March 2026",
+    "Acme Phone 7, Android 15",
+    "Battery drains from 100 % to 20 % in four hours.",
+    "Phone restarts by itself 3 to 5 times a day, mostly while charging.",
+    "Screen flickers green and goes black after about 10 minutes.",
+    "Part AP7-SCR-B in stock, 2 450 CZK.",
+    "Labour estimate for a vibration motor replacement: 690 CZK.",
+    "Battery AP7-BAT reserved for you until 23 Dec, order 6EJS5N; pick up in person with an ID card.",
+    "Restart; safe mode; removed the screen protector.",
+    "Ran a pixel-fixing video for 20 minutes.",
+    "Available on weekdays after 17:00.",
+    "Ask before spending over 1 500 CZK.",
+    "Labour estimate for screen replacement: 899 INR, about 45 minutes, Monday 10:00.",
+    "Touch layer replaced last month, now some letters on the keyboard do not respond.",
+  ];
+  for (const t of warn) assert.equal(looksLikeContact(t), true, `should warn: ${t}`);
+  for (const t of quiet) assert.equal(looksLikeContact(t), false, `should not warn: ${t}`);
+});

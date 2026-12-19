@@ -44,13 +44,32 @@ export function consentView(card, descriptor, { proposed = [] } = {}) {
   return { rows, dropped, purpose: descriptor.purpose };
 }
 
+// Patterns for looksLikeContact. A warning is only a badge in the consent dialog, so a rare
+// false alarm is cheap; a device line such as "Acme Phone 7" or "Acme Phone 7, 128 GB" must not warn.
+const L = "\\p{L}", LU = "\\p{Lu}", LL = "\\p{Ll}";
+const HOUSE_NO = "\\d{1,4}(?:[/-]\\d{1,4})?[a-zA-Z]?";          // 55, 12/3, 7a
+const CONTACT_PATTERNS = [
+  /[\w.+-]+@[\w-]+\.[\w.-]+/u,                                   // e-mail
+  /\+\d[\d\s().-]{6,}\d/u,                                       // international phone
+  /(?<![\d,.])\b\d{3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b(?![.,]\d)/u,  // national phone: 777 123 456, 555-010-0100
+  // English order: number, name, street word ("12 Example Street", "5 High Rd")
+  /\b\d{1,5}\s+\w+(\s\w+)?\s+(street|st|road|rd|avenue|ave|lane|ln|drive|dr|boulevard|blvd|way|close|court|ct)\b/iu,
+  // Central and western European order: street name, house number, comma, town ("Cejl 55, Brno",
+  // "Na Příkopě 12/3, Praha", "Hauptstraße 5, Berlin"). The town is a capitalised word that is not
+  // followed by a number, so "Pixel 7, Android 15" does not count.
+  new RegExp(`(?:^|[\\s,;:(])${LU}[${L}.'-]+(?:\\s[${L}.'-]+){0,3}\\s${HOUSE_NO},\\s*(?:\\d{3}\\s?\\d{2}\\s+)?${LU}${LL}{2,}(?:[\\s-]${LU}${LL}+)?(?:(?<=Praha)\\s\\d{1,2})?(?!\\s*\\d)(?=\\s*(?:$|[,;.)]|\\d{3}\\s?\\d{2}\\b))`, "u"),
+  // Postal code then town: Czech and Slovak "602 00 Brno", five digits "10115 Berlin", "75001 Paris"
+  new RegExp(`\\b(?:\\d{3}\\s\\d{2}|\\d{5})\\s+${LU}${LL}{2,}`, "u"),
+  // A street word with a house number, any order ("ulice Cejl 55", "ul. Długa 5", "Rue de Rivoli 10", "Hauptstraße 5")
+  new RegExp(`\\b(?:ulice|ul\\.|třída|tř\\.|náměstí|nám\\.|nábřeží|nábř\\.|rue|via|calle|avenida|plac|aleja|al\\.|utca)\\s+[${L}' .-]{2,40}?\\s${HOUSE_NO}\\b`, "iu"),
+  new RegExp(`${L}*(?:straße|strasse|gasse|weg|platz|allee|laan|gracht|straat|vej|gatan|katu)\\s+${HOUSE_NO}\\b`, "iu"),
+  /\b(?:PSČ|PSC|PLZ|post ?code|zip)\s*:?\s*\d/iu,
+];
+
 /** Phone numbers, e-mail addresses and street addresses inside an allowed row (SPEC §9 "Leakage", SHOULD warn). */
 export function looksLikeContact(text) {
   if (typeof text !== "string") return false;
-  if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(text)) return true;
-  if (/(\+\d[\d\s().-]{6,}\d)|(\b\d{3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b)/.test(text)) return true;
-  if (/\b\d{1,5}\s+\w+(\s\w+)?\s+(street|st|road|rd|avenue|ave|lane|ln|ulice|nám\.?|třída)\b/i.test(text)) return true;
-  return false;
+  return CONTACT_PATTERNS.some(p => p.test(text));
 }
 
 /**
