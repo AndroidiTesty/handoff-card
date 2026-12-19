@@ -1,0 +1,697 @@
+{
+ "H": "http://127.0.0.1:8701",
+ "S": "http://127.0.0.2:8702",
+ "headless": [
+  {
+   "browser": "chromium (pw default)",
+   "version": "153.0.8010.12",
+   "device": "desktop 1280x720",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 4,
+    "partitioned": false
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Framing 'http://127.0.0.1:8701/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "chromium real",
+   "version": "153.0.8010.12",
+   "device": "desktop 1280x720",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Framing 'http://127.0.0.1:8701/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "chromium real",
+   "version": "153.0.8010.12",
+   "device": "Pixel 7",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Framing 'http://127.0.0.1:8701/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "msedge real",
+   "version": "159.0.4402.72",
+   "device": "desktop 1280x720",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": false,
+    "open_returned": "null",
+    "bridge_saw_opener": null,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Framing 'http://127.0.0.1:8701/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "msedge real",
+   "version": "159.0.4402.72",
+   "device": "Pixel 7",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": false,
+    "open_returned": "null",
+    "bridge_saw_opener": null,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Framing 'http://127.0.0.1:8701/' violates the following Content Security Policy directive: \"frame-ancestors 'none'\". The request has been blocked.\n"
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "webkit",
+   "version": "26.6",
+   "device": "desktop 1280x720",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Refused to load http://127.0.0.1:8701/bridge.html?fa=none because it does not appear in the frame-ancestors directive of the Content Security Policy."
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  },
+  {
+   "browser": "webkit",
+   "version": "26.6",
+   "device": "iPhone 15",
+   "headless": true,
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "no_gesture_open": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   },
+   "bridge_coop_same_origin": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "bridge_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": false,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "frame_partition": {
+    "rows_top_level_H": 4,
+    "rows_in_H_frame_on_S": 0,
+    "partitioned": true
+   },
+   "frame_ancestors": {
+    "framed_rendered_no_header": true,
+    "console_no_header": [],
+    "framed_rendered_none": false,
+    "console_none": [
+     "Refused to load http://127.0.0.1:8701/bridge.html?fa=none because it does not appear in the frame-ancestors directive of the Content Security Policy."
+    ]
+   },
+   "opaque_origin": {
+    "site_origin": "file://",
+    "bridge_got_from": [
+     "null"
+    ],
+    "bridge_refused_opaque": true,
+    "rows_to_site": null
+   },
+   "site_coop_same_origin": {
+    "popup_opened": true,
+    "bridge_saw_opener": false,
+    "pass": false
+   },
+   "site_coop_same_origin_allow_popups": {
+    "popup_opened": true,
+    "bridge_saw_opener": true,
+    "pass": true
+   }
+  }
+ ],
+ "headful": [
+  {
+   "browser": "chromium real",
+   "version": "153.0.8010.12",
+   "no_gesture_open": {
+    "popup_opened": false,
+    "open_returned": "null",
+    "bridge_saw_opener": null,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   }
+  },
+  {
+   "browser": "msedge real",
+   "version": "159.0.4402.72",
+   "no_gesture_open": {
+    "popup_opened": false,
+    "open_returned": "null",
+    "bridge_saw_opener": null,
+    "rows_received_by_site": null,
+    "canary_leak": false,
+    "append_stored_on_H": false,
+    "append_issuer_origin": null,
+    "site_events_origins": [],
+    "pass": false
+   },
+   "gesture_roundtrip": {
+    "popup_opened": true,
+    "open_returned": "window",
+    "bridge_saw_opener": true,
+    "rows_received_by_site": [
+     "device",
+     "fault"
+    ],
+    "canary_leak": false,
+    "append_stored_on_H": true,
+    "append_issuer_origin": "http://127.0.0.2:8702",
+    "site_events_origins": [
+     "http://127.0.0.1:8701"
+    ],
+    "pass": true
+   }
+  }
+ ]
+}

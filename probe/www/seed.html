@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>H seed</title><script src="idb.js"></script>
+<script>
+(async () => {
+  await idbClear();
+  for (const r of [
+    { id: "r1", field: "device", text: "Acme Phone 7", lock: false },
+    { id: "r2", field: "contact", text: "CANARY-CONTACT-4411", lock: true },
+    { id: "r3", field: "fault", text: "Touch dead in bottom third", lock: false },
+    { id: "r4", field: "tried", text: "CANARY-TRIED-7720 restart", lock: false },
+  ]) await idbPut(r);
+  window.__seeded = (await idbAll()).length;
+})();
+</script>

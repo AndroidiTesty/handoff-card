@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>H bridge</title><script src="idb.js"></script>
+<body>bridge<script>
+// Card host bridge. The requesting origin comes from ?site=; the browser only
+// delivers postMessage to that exact origin, and every incoming message is
+// checked against it. Opaque origins are refused (SPEC HC-16).
+const P = window.__probe = { opener: !!window.opener, log: [] };
+const site = new URLSearchParams(location.search).get("site");
+const openRequests = new Set();
+window.addEventListener("message", async ev => {
+  P.log.push({ from: ev.origin, type: ev.data && ev.data.type });
+  if (ev.origin === "null") { P.refusedOpaque = true; return; }
+  if (ev.origin !== site) { P.ignored = (P.ignored || 0) + 1; return; }
+  const m = ev.data || {};
+  if (m.type === "request") {
+    const rows = (await idbAll()).filter(r => !r.lock && m.wants.includes(r.field))
+                                 .map(r => ({ id: r.id, field: r.field, text: r.text }));
+    openRequests.add(m.request);
+    ev.source.postMessage({ type: "response", request: m.request, rows }, ev.origin);
+  } else if (m.type === "append" && openRequests.has(m.request)) {
+    await idbPut({ id: "a_" + m.request, field: "answer", text: m.text, lock: false,
+                   issuer: { kind: "site", origin: ev.origin } });
+    openRequests.delete(m.request);
+    ev.source.postMessage({ type: "appended", request: m.request }, ev.origin);
+    P.appended = true;
+  }
+});
+if (window.opener && site && site !== "null") {
+  window.opener.postMessage({ type: "ready" }, site);
+  P.readySent = true;
+} else if (window.opener && site === "null") {
+  // An opaque opener cannot be addressed by name; "*" is used only to show the probe.
+  P.opaqueOpener = true;
+}
+</script></body>

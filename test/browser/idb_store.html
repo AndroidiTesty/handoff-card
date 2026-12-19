@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>IdbStore check</title>
+<script type="module">
+// Runs the data model in a real browser against IndexedDB (HC-2, HC-19, HC-20 on the card host origin).
+import { createCard, appendRow, deleteRow, IdbStore, exportCard, importCard, verifyCard } from "../../src/index.js";
+const out = window.__result = { checks: {} };
+try {
+  const s = new IdbStore("hc-test-" + Date.now());
+  let c = createCard({ title: "t" });
+  c = await appendRow(c, { field: "device", text: "Acme Phone 7" });
+  c = await appendRow(c, { field: "contact", text: "CANARY" });
+  c = await deleteRow(c, "r2");
+  c["x-keep"] = 1;
+  await s.put(c);
+  const got = await s.get(c.id);
+  out.checks.roundtrip = JSON.stringify(got) === JSON.stringify(c);
+  out.checks.verifies = (await verifyCard(got)).ok;
+  const bad = structuredClone(got); bad.rows[0].text = "x";
+  try { await s.put(bad); out.checks.badRefused = false; } catch (e) { out.checks.badRefused = e.code === "invalid_card"; }
+  out.checks.storedUnchanged = JSON.stringify(await s.get(c.id)) === JSON.stringify(c);
+  const imp = await importCard((await exportCard(got)).text);
+  out.checks.exportImport = imp.ok && imp.card["x-keep"] === 1;
+  out.checks.list = (await s.list()).length === 1;
+  out.ok = Object.values(out.checks).every(Boolean);
+} catch (e) { out.error = String(e && e.stack || e); out.ok = false; }
+</script>

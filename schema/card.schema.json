@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://handoff-card.example/hc/0.1/card.schema.json",
+  "title": "Handoff Card 0.1",
+  "description": "Media type application/vnd.handoff-card+json. Unknown members are allowed and MUST be preserved (HC-19). Hash and chain checks (HC-2) are not expressible in JSON Schema; see src/card.js verifyCard.",
+  "type": "object",
+  "required": ["hc", "id", "created", "rows"],
+  "properties": {
+    "hc": { "$ref": "#/$defs/version" },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "created": { "$ref": "#/$defs/timestamp" },
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+    "log": { "type": "array", "items": { "$ref": "#/$defs/logEntry" } }
+  },
+  "$defs": {
+    "version": { "type": "string", "pattern": "^0\\.(0|[1-9][0-9]*)$", "description": "MAJOR.MINOR; this schema accepts major 0 only" },
+    "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$" },
+    "hex64": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "origin": { "type": "string", "pattern": "^[a-z][a-z0-9+.-]*://[^/?#\\s]+$", "not": { "const": "null" } },
+    "field": {
+      "anyOf": [
+        { "enum": ["device", "item", "fault", "tried", "goal", "place", "time", "contact", "note", "answer"] },
+        { "type": "string", "pattern": "^x-[A-Za-z0-9._-]+$" },
+        { "type": "string", "format": "uri", "pattern": "^[a-z][a-z0-9+.-]*:" }
+      ]
+    },
+    "issuer": {
+      "oneOf": [
+        { "type": "object", "required": ["kind"], "properties": { "kind": { "const": "holder" } } },
+        { "type": "object", "required": ["kind", "origin"],
+          "properties": { "kind": { "const": "site" }, "origin": { "$ref": "#/$defs/origin" },
+                          "network": { "type": "string" }, "tool": { "type": "string" }, "request": { "type": "string" } } }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "required": ["id", "field", "text", "issuer", "issued", "lock", "sha256"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "field": { "$ref": "#/$defs/field" },
+        "text": { "type": "string", "description": "plain UTF-8 text, at most 4096 bytes (byte limit checked in code)" },
+        "issuer": { "$ref": "#/$defs/issuer" },
+        "issued": { "$ref": "#/$defs/timestamp" },
+        "lock": { "type": "boolean" },
+        "sha256": { "$ref": "#/$defs/hex64" },
+        "prev": { "oneOf": [ { "type": "null" }, { "$ref": "#/$defs/hex64" } ] },
+        "deleted": { "type": "boolean" },
+        "truncated": { "type": "boolean" }
+      },
+      "if": { "properties": { "deleted": { "const": true } }, "required": ["deleted"] },
+      "then": { "properties": { "text": { "const": "" } } }
+    },
+    "logEntry": {
+      "type": "object",
+      "required": ["at", "request", "origin", "decision", "sent"],
+      "properties": {
+        "at": { "$ref": "#/$defs/timestamp" },
+        "request": { "type": "string", "minLength": 1 },
+        "origin": { "$ref": "#/$defs/origin" },
+        "decision": { "enum": ["allow", "partial", "decline"] },
+        "sent": { "type": "array", "items": { "type": "string" } },
+        "sent_sha256": { "$ref": "#/$defs/hex64" }
+      }
+    }
+  }
+}

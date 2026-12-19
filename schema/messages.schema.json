@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://handoff-card.example/hc/0.1/messages.schema.json",
+  "title": "Handoff Card 0.1 bridge messages and request descriptor",
+  "description": "postMessage payloads of the embed binding (SPEC 7.2) and the request descriptor (SPEC 4.1). Unknown members allowed and ignored (HC-19). Origin checks (HC-16) happen on event.origin, outside the payload.",
+  "oneOf": [
+    { "$ref": "#/$defs/ready" }, { "$ref": "#/$defs/request" }, { "$ref": "#/$defs/response" },
+    { "$ref": "#/$defs/append" }, { "$ref": "#/$defs/appendResult" }
+  ],
+  "$defs": {
+    "version": { "type": "string", "pattern": "^0\\.(0|[1-9][0-9]*)$" },
+    "requestId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{16,128}$", "description": "base64url of >= 12 random bytes (>= 96 bits, HC-18)" },
+    "field": { "type": "string", "minLength": 1 },
+    "want": { "type": "object", "required": ["field"], "properties": { "field": { "$ref": "#/$defs/field" }, "why": { "type": "string" } } },
+    "descriptor": {
+      "type": "object",
+      "required": ["purpose"],
+      "properties": {
+        "hc": { "$ref": "#/$defs/version" },
+        "purpose": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "wants": { "type": "array", "items": { "$ref": "#/$defs/want" } },
+        "optional": { "type": "array", "items": { "$ref": "#/$defs/want" } },
+        "returns": { "$ref": "#/$defs/field" }
+      },
+      "anyOf": [
+        { "required": ["wants"], "properties": { "wants": { "minItems": 1 } } },
+        { "required": ["optional"], "properties": { "optional": { "minItems": 1 } } }
+      ]
+    },
+    "ready": { "type": "object", "required": ["hc", "type"], "properties": { "hc": { "$ref": "#/$defs/version" }, "type": { "const": "ready" } } },
+    "request": { "type": "object", "required": ["hc", "type", "request", "descriptor"],
+      "properties": { "hc": { "$ref": "#/$defs/version" }, "type": { "const": "request" }, "request": { "$ref": "#/$defs/requestId" }, "descriptor": { "$ref": "#/$defs/descriptor" } } },
+    "response": { "type": "object", "required": ["hc", "type", "request", "status", "rows"],
+      "description": "HC-7: a decline and 'nothing matching' are both {status:'none', rows:[]}",
+      "properties": { "hc": { "$ref": "#/$defs/version" }, "type": { "const": "response" }, "request": { "$ref": "#/$defs/requestId" },
+        "status": { "enum": ["ok", "none"] },
+        "rows": { "type": "array", "items": { "type": "object", "required": ["field", "text"], "properties": { "field": { "$ref": "#/$defs/field" }, "text": { "type": "string" } } } } },
+      "if": { "properties": { "status": { "const": "none" } } }, "then": { "properties": { "rows": { "maxItems": 0 } } }, "else": { "properties": { "rows": { "minItems": 1 } } } },
+    "append": { "type": "object", "required": ["hc", "type", "request", "text"],
+      "properties": { "hc": { "$ref": "#/$defs/version" }, "type": { "const": "append" }, "request": { "$ref": "#/$defs/requestId" }, "text": { "type": "string" }, "tool": { "type": "string" } } },
+    "appendResult": { "type": "object", "required": ["hc", "type", "request", "status"],
+      "properties": { "hc": { "$ref": "#/$defs/version" }, "type": { "const": "append-result" }, "request": { "$ref": "#/$defs/requestId" }, "status": { "enum": ["stored", "declined", "error"] } } }
+  }
+}

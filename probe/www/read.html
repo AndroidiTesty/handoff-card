@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>H read</title><script src="idb.js"></script>
+<script>
+// Top-level: exposes rows. In a frame: reports its row count to the parent.
+(async () => {
+  let rows = [];
+  try { rows = await idbAll(); } catch (e) { rows = { error: String(e) }; }
+  window.__rows = rows;
+  if (window.parent !== window) parent.postMessage({ kind: "frame-read", count: Array.isArray(rows) ? rows.length : -1, rows }, "*");
+})();
+</script>

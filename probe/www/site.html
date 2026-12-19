@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>S site</title>
+<body><button id="go">Use my Handoff Card</button>
+<script>
+// Requesting site. ?h=<card host origin>, ?nogesture=1 opens without a click,
+// ?bcoop=<value> asks for a bridge served with that COOP header.
+const q = new URLSearchParams(location.search);
+const H = q.get("h");
+const P = window.__probe = { origin: location.origin, events: [] };
+function openBridge() {
+  let url = H + "/bridge.html?site=" + encodeURIComponent(location.origin);
+  if (q.get("bcoop")) url += "&coop=" + encodeURIComponent(q.get("bcoop"));
+  const w = window.open(url, "hc_bridge");
+  P.openReturned = w ? "window" : "null";
+  P.win = w;
+}
+window.addEventListener("message", ev => {
+  P.events.push({ from: ev.origin, type: ev.data && ev.data.type });
+  if (ev.origin !== H) { P.ignored = (P.ignored || 0) + 1; return; }
+  const m = ev.data;
+  if (m.type === "ready") {
+    P.request = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+    ev.source.postMessage({ type: "request", request: P.request, wants: ["device", "fault"] }, H);
+  } else if (m.type === "response") {
+    P.rows = m.rows;
+    ev.source.postMessage({ type: "append", request: m.request, text: "Labour estimate: 899 INR" }, H);
+  } else if (m.type === "appended") {
+    P.done = true;
+  }
+});
+document.getElementById("go").onclick = openBridge;
+if (q.get("nogesture")) setTimeout(openBridge, 50);
+</script></body>

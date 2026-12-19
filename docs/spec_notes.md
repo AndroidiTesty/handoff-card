@@ -1,0 +1,50 @@
+# SPEC 0.1: places where the spec and the build disagree
+
+Task #4264 (steps 1 and 3). SPEC.md is not changed here. Each note gives the conflict, the evidence, what the code does now, and suggested wording for whoever edits SPEC.
+
+## N1 · `prev` over the whole previous row breaks on allowed changes (HC-2)
+- **SPEC §3.1:** `prev` = sha256 of the RFC 8785 canonical JSON "of the previous row". The same section allows **deletion** (text becomes `""`, `deleted: true`), §3.3 allows **lock/unlock**, and §3.1 says "the holder may **relabel** freely". Each of these changes the previous row's canonical JSON, so the next row's `prev` no longer matches and the card fails the chain check (HC-20 import, HC-19).
+- **Code:** `prev` covers a *chain view* of the previous row: `{id, issuer, issued, sha256, prev, truncated}` (`src/card.js` `CHAIN_MEMBERS`). Text stays bound through `sha256`. Tests: `hc2.test.js` "deletion … still verifies" and "locking … keep the chain valid".
+- **Cost:** relabelling `field` is not tamper-evident. Neither are unknown extension members (they are outside the view).
+- **Suggested text:** "`prev` SHOULD be the sha256 of the canonical JSON (RFC 8785) of the previous row restricted to `id`, `issuer`, `issued`, `sha256`, `prev` and `truncated`."
+
+## N2 · A deleted row's sha256 no longer matches its text (HC-2 vs HC-19)
+- HC-2 keeps `sha256` on deletion with `text: ""`. HC-19 requires failing closed on "a row whose `sha256` does not match".
+- **Code:** a row with `deleted: true` must have `text === ""`, and its text hash is not checked. The row stays in the chain.
+- **Suggested text (HC-19):** "… a row whose `sha256` does not match its `text` (rows with `deleted: true` and empty `text` excepted) …"
+
+## N3 · Import: "show the holder before accepting" vs fail closed (HC-20 vs HC-19)
+- HC-20 says import must "show the holder any row that fails before accepting it", which reads as if the holder can still accept. HC-19 says a bad hash fails closed.
+- **Code:** `importCard` never accepts a card with a failing row. It returns `failingRows` (index and id) and the errors, so the card host can show them. There is no override in 0.1.
+- **Suggested text:** "… and show the holder every row that fails; a card with a failing row MUST NOT be imported."
+
+## N4 · Request ids in the examples are too short (HC-18)
+- HC-18 asks for at least 96 bits. The SPEC examples use `q_91c2` (16 bits). SPEC gives no format.
+- **Code:** request id = base64url, 16–128 characters (`src/messages.js` `REQUEST_ID`). `newRequestId()` makes 128 bits (22 characters).
+- **Suggested:** define the format in §7.2 and replace the examples with a 22-character id.
+
+## N5 · COOP: the SPEC forbids too little (§7.2) [probe]
+- SPEC: "the bridge page MUST NOT send `Cross-Origin-Opener-Policy: same-origin`".
+- **Probe** (`docs/probe.md`), in Chromium 153, Edge 159 and WebKit 26.6:
+  - `same-origin-allow-popups` on the bridge also cuts `window.opener`.
+  - `COOP: same-origin` on the *requesting page* breaks the bridge too.
+  - `same-origin-allow-popups` on the requesting page works.
+- **Suggested text:** "The bridge page MUST NOT send a `Cross-Origin-Opener-Policy` other than `unsafe-none`. A requesting page MUST NOT send `same-origin`; `same-origin-allow-popups` is compatible."
+
+## N6 · Opening without a gesture fails silently [probe]
+- Real Chromium and Edge return `null` from `window.open` outside a click. SPEC says the window is "opened by a user gesture" but says nothing about the failure.
+- **Suggested (component, §7.2):** "The component MUST call `window.open` synchronously in the holder's click handler. If it returns `null`, it MUST show the holder a button to try again and MUST NOT retry on its own."
+
+## N7 · The bridge messages and handshake are not specified (§7.2)
+- SPEC names `request`/`append`, but gives no message shapes, no `type` member, no ready signal, and does not say how the bridge learns which origin to answer. HC-7 names only `status: "none"`.
+- **Code and probe:**
+  - Messages `ready`, `request`, `response` (`status` `ok` or `none`), `append` and `append-result`, each with `hc`, `type` and `request` (`schema/messages.schema.json`, `src/messages.js`).
+  - The requesting origin travels in the bridge URL (`?site=`). The bridge uses it only as the `postMessage` target and as the expected `event.origin`; provenance comes only from `event.origin`.
+- **Suggested:** add a short normative table of messages to §7.2, as in `schema/messages.schema.json`.
+
+## N8 · Log decision naming (§3.4)
+- The prose says "allow, partial allow, decline". The example shows `"allow"`, and no value is given for a partial allow.
+- **Code:** `decision` ∈ `allow | partial | decline`.
+
+## N9 · Note for plan step 8, not the SPEC
+Playwright's default Chromium flags turn off storage partitioning and popup blocking. A conformance test run with those defaults gives false passes. Details are in `docs/probe.md`.

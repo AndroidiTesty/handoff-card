@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>S frame</title>
+<body><script>
+// Embeds a card host page in a frame: ?h=<origin>&page=read.html|bridge.html&fa=none
+const q = new URLSearchParams(location.search);
+const P = window.__probe = {};
+window.addEventListener("message", ev => { if (ev.data && ev.data.kind === "frame-read") P.frameRead = ev.data; });
+const f = document.createElement("iframe");
+f.src = q.get("h") + "/" + q.get("page") + (q.get("fa") ? "?fa=" + q.get("fa") : "");
+f.onload = () => { P.loaded = true; };
+document.body.appendChild(f);
+</script></body>
