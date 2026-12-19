@@ -1,0 +1,12 @@
+Tidewhistle Guesthouse (agentified) is an example site from the Open Agentic Web
+repository of the challenge organiser, licensed under the Apache License 2.0
+(see LICENSE in this folder, copied from that repository's root).
+
+Source: agentic-web/examples/guesthouse_agentified at commit
+588a6b150af31d513a3a8df1be2349d51eabeb58 (19 Dec 2026), copied unchanged.
+
+Modifications by the Night Shift team (Handoff Card 0.1 reference implementation),
+20 Dec 2026, to show that a site we did not write adopts Handoff Card:
+  - index.html: one added <script> line (the Handoff Card component);
+  - .well-known/handoff-card.json: new file (what this site asks a card for).
+Nothing else in this folder was changed; `git log -p adopters/` shows both steps.
