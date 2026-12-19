@@ -14,8 +14,9 @@ Headers: H and H2 send CSP frame-ancestors 'none' and no COOP (HC-17, N5); S sen
 COOP same-origin-allow-popups (compatible, N5); every site sends CORS for its public JSON files.
 S, P and D get the A150 runtime at /runtime/ and its stylesheet at /assistant.css from host/
 (a deployed copy carries its own).
-Usage: python serve.py            (all four, until Ctrl+C)
+Usage: python serve.py            (all, until Ctrl+C)
        python serve.py H          (one)
+       python serve.py --dist     (the folders built by build.py, nothing mapped)
 """
 import sys, threading
 from functools import partial
@@ -43,6 +44,8 @@ class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json"}
 
     def translate_path(self, path):
+        if DIST_MODE:  # a built folder carries everything itself (build.py)
+            return super().translate_path(path)
         clean = path.split("?")[0]
         if self.site in HOSTS and clean.startswith("/lib/"):
             rel = clean[len("/lib/"):]
@@ -85,7 +88,24 @@ def start(keys):
     return servers
 
 
+DIST_MODE = False
+DIST_FOLDERS = {"H": "host", "S": "quickfix", "P": "second-opinion", "D": "parts-desk", "G": "guesthouse"}
+
+
+def use_dist():
+    """Serve the folders made by build.py (dist/) instead of the source tree."""
+    global DIST_MODE
+    DIST_MODE = True
+    for k, name in DIST_FOLDERS.items():
+        h, p, _ = SITES[k]
+        SITES[k] = (h, p, ROOT / "dist" / name)
+    for k in [k for k in SITES if k not in DIST_FOLDERS]:
+        del SITES[k]
+
+
 if __name__ == "__main__":
+    if "--dist" in sys.argv:
+        use_dist()
     keys = [a for a in sys.argv[1:] if a in SITES] or list(SITES)
     start(keys)
     for k in keys:

@@ -1,0 +1,12 @@
+Built folders (python build.py), served as plain static folders with nothing mapped
+(python serve.py --dist), 20 Dec 2026, hc_test.py with Edge and the REAL flags:
+
+  dist/host            http://127.0.0.1:8701   card host + runtime   Handoff Card 0.1: yes (21 pass, 0 fail)
+  dist/quickfix        http://127.0.0.2:8702   requesting site       Handoff Card 0.1: yes (5 pass, 0 fail)
+  dist/second-opinion  http://127.0.0.3:8703   requesting site       Handoff Card 0.1: yes (2 pass, 3 not checkable here)
+  dist/parts-desk      http://127.0.0.4:8704   requesting site       Handoff Card 0.1: yes (5 pass, 0 fail)
+  dist/guesthouse      http://127.0.0.10:8710  requesting site       Handoff Card 0.1: yes (5 pass, 0 fail)
+
+The first run on dist/host stopped the runtime checks with a TimeoutError (HC-11, HC-12 not reached);
+the next two runs passed 21/21. Recorded as a flaky first start, not fixed.
+With --origins H=…,S=…,P=…,D=…,G=… no local origin is left in dist/.
