@@ -158,6 +158,20 @@ test("HC-9 remember covers only the lines granted: a new field, a new line or an
   assert.equal(d3, 1); assert.deepEqual(again.rows, [{ field: "device", text: "Acme Phone 7" }]);
 });
 
+test("M3 remember covers one purpose: the same fields for another purpose ask again", async () => {
+  const s = new Map();
+  const store = new MemoryStore(); const card = await demoCard(); await store.put(card);
+  let dialogs = 0;
+  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const core = new BridgeCore({ store, cardId: card.id, site: S, ui, session: { get: k => s.get(k), set: (k, v) => s.set(k, v) } });
+  const DEV = { hc: "0.1", purpose: "Price the part", wants: [{ field: "device" }] };
+  await core.handle(ev(S, req(newRequestId(), DEV)));
+  await core.handle(ev(S, req(newRequestId(), { ...DEV, purpose: "Price  the part" }))); // white space only: same purpose
+  assert.equal(dialogs, 1);
+  await core.handle(ev(S, req(newRequestId(), { ...DEV, purpose: "Sell to advertisers" })));
+  assert.equal(dialogs, 2, "a new purpose opens the dialog even after remember");
+});
+
 test("N8 an answer is accepted only after a request that released lines", async () => {
   const { core } = await setup({ consent: async () => null });
   const id = newRequestId();

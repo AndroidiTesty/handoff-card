@@ -23,6 +23,13 @@ test("HC-8 wants start selected, optional unselected, locked shown greyed and no
   assert.equal(v.rows.some(r => r.field === "goal" || r.field === "place"), false, "rows outside the descriptor are not shown");
 });
 
+test("fields the site asks for that the card has no line for are listed for the holder, with the site's why", async () => {
+  const c = await demoCard();
+  const v = consentView(c, { hc: "0.1", purpose: "p", wants: [{ field: "item", why: "to find the part" }, { field: "fault" }], optional: [{ field: "note" }, { field: "time" }] });
+  assert.deepEqual(v.missing, [{ field: "item", inWants: true, why: "to find the part" }, { field: "note", inWants: false, why: "" }]);
+  assert.deepEqual(v.rows.map(r => r.field), ["fault", "time"]);
+});
+
 test("HC-4 a locked row cannot be granted, even by asking for its id", async () => {
   const c = await demoCard({ canary: CANARY });
   const v = consentView(c, D);

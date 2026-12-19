@@ -60,6 +60,10 @@
   hostLine.appendChild(document.createTextNode("Card host: ")); hostLine.appendChild(hostName);
   hostLine.appendChild(document.createTextNode(" · ")); hostLine.appendChild(change); hostLine.appendChild(form);
   wrap.appendChild(hostLine);
+  var got = document.createElement("ul");
+  got.className = "hc-received";
+  got.style.cssText = "margin:6px 0 0;padding-left:18px;font-size:13px;white-space:pre-wrap";
+  wrap.insertBefore(got, hostLine);
   function showHost() { hostName.textContent = HOST + (HOST === DEFAULT.origin ? " (suggested by this site)" : " (your choice)"); }
   showHost();
   change.addEventListener("click", function (e) { e.preventDefault(); form.hidden = !form.hidden; if (!form.hidden) { input.value = HOST; input.focus(); } });
@@ -141,6 +145,9 @@
       var rows = Array.isArray(m.rows) ? m.rows.filter(function (r) { return r && typeof r.field === "string" && typeof r.text === "string"; }) : [];
       var out = { status: m.status === "ok" ? "ok" : "none", rows: m.status === "ok" ? rows : [], request: m.request };
       say(out.status === "ok" ? "Received " + rows.length + " line(s) from your card." : "No lines were shared.");
+      if (ds.showLines !== "no") { // the lines as text, so a one-line page shows what came (data-show-lines="no" hides it)
+        got.replaceChildren.apply(got, out.rows.map(function (r) { var li = document.createElement("li"); li.textContent = r.field + ": " + r.text; return li; }));
+      }
       p.resolve(out);
       document.dispatchEvent(new CustomEvent("handoffcard:rows", { detail: out }));
     } else if (m.type === "append-result" && p.kind === "append") {
@@ -150,11 +157,28 @@
     }
   });
 
+  // The site's reasons per field from its own /.well-known/handoff-card.json (same purpose),
+  // so a one-line page still shows "why" in the consent window (HC-6).
+  var wk = fetch(location.origin + "/.well-known/handoff-card.json", { credentials: "omit" })
+    .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  function withWhy(d, w) {
+    var m = w && Array.isArray(w.requests) && w.requests.filter(function (q) { return q && q.purpose === d.purpose && !q.network; })[0];
+    if (!m) return d;
+    var add = function (list) {
+      return (list || []).map(function (e) {
+        if (!e || e.why) return e;
+        var s = [].concat(m.wants || [], m.optional || []).filter(function (x) { return x && x.field === e.field && typeof x.why === "string"; })[0];
+        return s ? { field: e.field, why: s.why } : e;
+      });
+    };
+    return Object.assign({}, d, { wants: add(d.wants), optional: add(d.optional) });
+  }
+
   function send(descriptor) {
     var id = newId();
     lastRequest = id;
     say("Waiting for your choice in the card window…");
-    return post({ hc: HC, type: "request", request: id, descriptor: descriptor }, "request");
+    return wk.then(function (w) { return post({ hc: HC, type: "request", request: id, descriptor: withWhy(descriptor, w) }, "request"); });
   }
 
   // Click: open the window in the gesture, then send what is waiting (or the default request).

@@ -45,7 +45,12 @@ export function consentView(card, descriptor, { proposed = [] } = {}) {
       looksLikeContact: !r.lock && looksLikeContact(r.text),
     });
   }
-  return { rows, dropped, purpose: descriptor.purpose };
+  // Fields the site names that the card has no line for: shown to the holder only, the site
+  // still learns nothing about what exists (HC-7).
+  const have = new Set(card.rows.filter(live).map(r => r.field));
+  const missing = [...wants, ...[...optional].filter(f => !wants.has(f))].filter(f => !have.has(f))
+    .map(f => ({ field: f, inWants: wants.has(f), why: why.get(f) || "" }));
+  return { rows, dropped, missing, purpose: descriptor.purpose };
 }
 
 // Patterns for looksLikeContact. A warning is only a badge in the consent dialog, so a rare
@@ -98,16 +103,18 @@ export function makeGrant(view, chosenIds, { request, origin, network = null, at
  */
 export function rememberRecord(view, descriptor, grantedIds) {
   const fields = [...new Set([...fieldsOf(descriptor.wants), ...fieldsOf(descriptor.optional)])].sort();
-  return { fields, shown: view.rows.map(r => r.id), granted: [...new Set(grantedIds)] };
+  return { fields, purpose: purposeLine(descriptor.purpose), shown: view.rows.map(r => r.id), granted: [...new Set(grantedIds)] };
 }
 
 /**
  * The ids a remembered choice releases for a new request without a dialog, or null when the
- * dialog must be shown: a field the holder was not asked about, a line the dialog did not
- * show then (a new row, a model proposal), or nothing left to send (HC-9).
+ * dialog must be shown: another purpose, a field the holder was not asked about, a line the
+ * dialog did not show then (a new row, a model proposal), or nothing left to send (HC-9).
  */
 export function rememberedIds(view, descriptor, rec) {
   if (!rec || !Array.isArray(rec.fields) || !Array.isArray(rec.shown) || !Array.isArray(rec.granted)) return null;
+  // M3: the holder agreed to one purpose; a request with another purpose asks again.
+  if (rec.purpose !== purposeLine(descriptor.purpose)) return null;
   const fields = new Set(rec.fields), shown = new Set(rec.shown), granted = new Set(rec.granted);
   for (const f of [...fieldsOf(descriptor.wants), ...fieldsOf(descriptor.optional)]) if (!fields.has(f)) return null;
   if (view.rows.some(r => !shown.has(r.id))) return null;
@@ -143,7 +150,7 @@ export function releasedRows(card, grant) {
 export function embedPayload(rows) { return rows.map(({ field, text }) => ({ field, text })); }
 
 /** Purpose as one line, so a site cannot add lines to the request header. */
-export function purposeLine(purpose) { return String(purpose || "").replace(/\s+/g, " ").trim().slice(0, 200); }
+export function purposeLine(purpose) { return String(purpose || "").replace(/[\s\u0085]+/gu, " ").trim().slice(0, 200); }
 
 /**
  * Peer binding request text (SPEC §5 template, HC-10): built from the template, the
@@ -153,7 +160,7 @@ export function composePeerRequest({ request, purpose, rows }) {
   const head = `[Handoff Card ${HC_VERSION} · request ${request} · purpose: ${purposeLine(purpose)}]`;
   // A line break inside a row continues it with two spaces, so a row cannot start a new
   // header or a new `field:` line (N6).
-  return [head, ...rows.map(r => `${r.field}: ${String(r.text).replace(/\r\n|\r|\n|\u2028|\u2029/g, "\n  ")}`)].join("\n");
+  return [head, ...rows.map(r => `${r.field}: ${String(r.text).replace(/\r\n|[\r\n\u0085\u000B\u000C\u2028\u2029]/gu, "\n  ")}`)].join("\n");
 }
 
 /** The exact text that left the card, for both bindings: what the log hash covers. */
@@ -207,7 +214,7 @@ export function rowsForModel(card) {
   const rows = card.rows.filter(live);
   const shown = rows.filter(r => !r.lock).map(r => ({
     id: r.id, field: r.field,
-    from: r.issuer.kind === "site" ? r.issuer.origin + (r.imported ? " (came in a file; address not checked)" : "") : "holder",
+    from: r.issuer.kind === "site" ? r.issuer.origin + (r.imported ? " (came in a file; address not checked)" : "") : "holder" + (r.imported ? " (came in a file)" : ""),
     quoted_data: r.text,
   }));
   return {

@@ -41,7 +41,11 @@ export function el(tag, attrs = {}, ...kids) {
 }
 
 export function issuerLabel(row) {
-  if (row.issuer.kind !== "site") return el("span", { class: "badge" }, "you");
+  // M4: a holder line that came in a file was written by whoever made the file.
+  if (row.issuer.kind !== "site") return row.imported
+    ? el("span", {}, el("span", { class: "badge" }, "you"), " ",
+        el("span", { class: "badge warn", title: "This line came in a card file. Whoever made the file wrote it, not necessarily you." }, "from a file"))
+    : el("span", { class: "badge" }, "you");
   const bits = [row.issuer.origin];
   if (row.issuer.tool) bits.push("· " + row.issuer.tool);
   // N5: a row that came in a file names an origin this card host did not see.
@@ -66,12 +70,17 @@ export function renderConsent(box, view, info) {
       if (r.proposed) tags.push(el("span", { class: "badge" }, "suggested by your assistant"));
       if (r.looksLikeContact) tags.push(el("span", { class: "badge warn" }, "looks like contact details"));
       if (r.issuer?.kind === "site") tags.push(el("span", { class: "badge site" }, "from " + r.issuer.origin));
-      if (r.imported) tags.push(el("span", { class: "badge warn" }, "came in a file · address not checked"));
+      if (r.imported) tags.push(el("span", { class: "badge warn" }, r.issuer?.kind === "site" ? "came in a file · address not checked" : "came in a file"));
       return el("li", { class: r.lock ? "locked" : "" }, cb, el("div", {},
         el("div", {}, el("span", { class: "f" }, r.field), " ", ...tags),
         el("div", { class: "t", text: r.text }),
         r.why && !r.lock ? el("div", { class: "hint why" }, "The site says why: ", el("span", { text: r.why })) : null));
     });
+    // Fields the site asks for that the card has no line for (the site is not told).
+    const missing = (view.missing || []).map(m => el("li", { class: "missing" }, el("span", { class: "nobox", "aria-hidden": "true" }), el("div", {},
+      el("div", {}, el("span", { class: "f" }, m.field), " ", el("span", { class: "badge" }, m.inWants ? "asked for" : "optional"),
+        " ", el("span", { class: "badge muted" }, "not on your card")),
+      m.why ? el("div", { class: "hint why" }, "The site says why: ", el("span", { text: m.why })) : null)));
     const dropped = (info.dropped || view.dropped || []).length
       ? el("p", { class: "hint" }, "Your assistant also suggested " + (info.dropped || view.dropped).map(d => `${d.id} (${d.reason})`).join(", ") + "; those cannot be sent.")
       : null;
@@ -92,7 +101,9 @@ export function renderConsent(box, view, info) {
     box.replaceChildren(el("div", { class: "consent" },
       el("h2", {}, "Share lines of your card?"), ...where,
       el("p", { class: "purpose" }, el("strong", {}, "Purpose (in the site's words): "), el("span", { id: "hc-purpose", text: info.purpose })),
-      items.length ? el("ul", { class: "pick" }, items) : el("p", { id: "hc-nothing" }, "Your card has no lines this site asks for."),
+      items.length ? null : el("p", { id: "hc-nothing" }, "Your card has no lines this site asks for."),
+      items.length || missing.length ? el("ul", { class: "pick" }, items, missing) : null,
+      missing.length ? el("p", { class: "hint" }, "Lines marked “not on your card” cannot be sent; the site is not told which lines you have.") : null,
       dropped,
       el("p", { class: "hint" }, "Only the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist."),
       note,
@@ -123,7 +134,8 @@ export function renderConfirm(box, info) {
   });
 }
 
-const when = iso => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return iso; } };
+/** A time in the reader's own format; the ISO value goes in a title next to it. */
+export const when = iso => { try { const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return String(iso); } };
 
 /**
  * "What each site saw" (HC-5): per site, each decision in plain lines, what stayed with the

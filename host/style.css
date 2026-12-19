@@ -54,6 +54,9 @@ pre.sent { white-space: pre-wrap; word-break: break-word; background: var(--bg);
 .consent ul.pick li { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; background: var(--panel); }
 .consent ul.pick li.locked { background: var(--lock-bg); color: var(--lock); }
 .consent ul.pick li .t { white-space: pre-wrap; word-break: break-word; }
+.consent ul.pick li.missing { background: transparent; border-style: dashed; opacity: .85; }
+.consent ul.pick li .nobox { display: inline-block; width: 13px; flex: none; }
+.badge.muted { background: transparent; border: 1px dashed var(--line); }
 .consent ul.pick li .f { font: 600 12px var(--mono); min-width: 54px; }
 .consent .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .consent label.opt { display: block; margin: 8px 0; font-size: 14px; }

@@ -63,7 +63,10 @@ def main():
             card.wait_for_selector("#rows tbody tr")
             n_rows = card.locator("#rows tbody tr").count()
             locked = card.locator("#rows tbody tr.locked").count()
-            check("card: demo case with 6 lines, contact and place locked by default", n_rows == 6 and locked == 2, {"rows": n_rows, "locked": locked})
+            times = card.eval_on_selector_all("#rows .when", "els => els.map(e => [e.textContent, e.title])")
+            check("card: demo case with 7 lines, contact and place locked by default", n_rows == 7 and locked == 2, {"rows": n_rows, "locked": locked})
+            check("card: times in the reader's own format, ISO in the title",
+                  bool(times) and all(t and iso.endswith("Z") and t != iso for t, iso in times), times[:2])
             shot(card, f"01_card{sfx}.png")
 
             # 2. Embed binding: site S asks, holder picks lines in the card host window
@@ -189,12 +192,7 @@ def main():
             check("HC-17 bridge refuses to render inside a frame", not rendered)
 
             # 8. A site we did not write: the organiser's guesthouse example plus one <script> line
-            card.bring_to_front()
-            for field, text in (("time", "2 to 4 January, 2 adults"), ("goal", "A quiet room; we arrive after 22:00")):
-                card.select_option("#add-field", field)
-                card.fill("#add-text", text)
-                card.click("#add-form button[type=submit]")
-                card.wait_for_function("t => document.querySelector('#rows').innerText.includes(t)", arg=text)
+            #    with the demo case as it is (M2: it has a time line), nothing added by hand
             gh = ctx.new_page()
             gh.goto(G + "/")
             gh.wait_for_selector(".handoff-card button", timeout=15000)
@@ -208,12 +206,18 @@ def main():
                   gb.inner_text("#hc-origin") == G and "Find a room for your stay" in gb.inner_text("#hc-purpose"))
             gboxes = {x["id"]: x for x in gb.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, field: e.closest('li').querySelector('.f').textContent, checked: e.checked}))")}
             check("guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered",
-                  sorted(x["field"] for x in gboxes.values()) == ["goal", "goal", "time"]
+                  sorted(x["field"] for x in gboxes.values()) == ["goal", "time"]
                   and all(x["checked"] == (x["field"] == "time") for x in gboxes.values()), gboxes)
+            gtext = gb.inner_text("#box")
+            check("one-line page: the site's why from its /.well-known file is shown at each asked field",
+                  "to search the dates" in gtext and "to suggest a room" in gtext, gtext[:400])
+            check("a field the site asks for that the card has no line for is shown as not on your card",
+                  "not on your card" in gb.inner_text("li.missing") and "note" in gb.inner_text("li.missing"), gtext[:400])
             shot(gb, f"g2_guesthouse_consent{sfx}.png")
             gb.click("#hc-share")
             gh.wait_for_function("document.querySelector('.handoff-card [role=status]').textContent.includes('Received 1 line')")
-            check("guesthouse page received exactly the one line ticked", True)
+            got = gh.inner_text(".handoff-card .hc-received")
+            check("guesthouse page received exactly the one line ticked and shows it", got.strip().startswith("time: Away 2 to 4 January"), got)
             gh.locator(".handoff-card").scroll_into_view_if_needed()
             shot(gh, f"g3_guesthouse_received{sfx}.png", full=False)
             gb.close(); gh.close()

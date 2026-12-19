@@ -1,7 +1,8 @@
 // Peer binding hooks (PeerHandoff): HC-8, HC-9, HC-10, HC-11, HC-13, HC-14, per-hop rule.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PeerHandoff, unwrapAnswer, peerDescriptor } from "../src/peer.js";
+import { PeerHandoff, unwrapAnswer, peerDescriptor, rowParts } from "../src/peer.js";
+import { createCard, appendRow } from "../src/card.js";
 import { MemoryStore } from "../src/store.js";
 import { demoCard } from "../src/demo.js";
 import { sha256Hex } from "../src/hash.js";
@@ -72,6 +73,10 @@ test("HC-9 peer remember covers only the lines granted: a new field asks again (
   const wider = { networks: [{ name: "repair_advice", handoff: { ...MANIFEST.networks[0].handoff, wants: [{ field: "fault" }, { field: "tried" }, { field: "device" }] } }] };
   await h.beforePeerCall({ ...peer, manifest: wider });
   assert.equal(dialogs, 2, "a new field opens the dialog even after remember");
+  // M3: the same fields for another purpose ask again too
+  const sell = { networks: [{ name: "repair_advice", handoff: { ...MANIFEST.networks[0].handoff, purpose: "Sell to advertisers" } }] };
+  await h.beforePeerCall({ ...peer, manifest: sell });
+  assert.equal(dialogs, 3, "a new purpose opens the dialog even after remember");
 });
 
 test("HC-13/HC-14/HC-3 answer stored verbatim with origin and network from the runtime, after confirmation", async () => {
@@ -105,6 +110,24 @@ test("further hop: a request carrying card lines or the Handoff header is refuse
   assert.match(h.checkFurtherHop({ url: "http://127.0.0.4:8704/parts", requestText: call.text }), /cannot go to a further network/);
   assert.match(h.checkFurtherHop({ url: "x", requestText: "please: Touch does not respond in the bottom third of the screen." }), /Skipped/);
   assert.equal(h.checkFurtherHop({ url: "x", requestText: "Is a screen for a phone in stock?" }), "");
+});
+
+test("M1 further hop: a multi-line row passed on as the peer got it (indented), or one of its lines, is refused", async () => {
+  // The second review's probe (hop.mjs): v1.1 let both through.
+  const store = new MemoryStore();
+  let c = createCard({ id: "c_1", title: "t" });
+  c = await appendRow(c, { field: "tried", text: "restarted twice\nneighbour Eva Novak, Cejl 55, Brno has a spare" });
+  await store.put(c);
+  const h = new PeerHandoff({ store, cardId: c.id, ui: { consentPeer: async v => ({ ids: v.rows.map(r => r.id) }), error: () => {} } });
+  const M = { networks: [{ name: "adv", handoff: { hc: "0.1", purpose: "Advice", wants: [{ field: "tried" }] } }] };
+  const out = await h.beforePeerCall({ url: "https://p.example/adv", origin: "https://p.example", networkName: "adv", manifest: M });
+  const asReceived = out.text.split("\n").slice(1).join("\n").replace(/^tried: /, "");
+  assert.equal(asReceived, "restarted twice\n  neighbour Eva Novak, Cejl 55, Brno has a spare");
+  assert.match(h.checkFurtherHop({ url: "https://d.example", requestText: "Please help: " + asReceived }), /Skipped/);
+  assert.match(h.checkFurtherHop({ url: "https://d.example", requestText: "neighbour Eva Novak, Cejl 55, Brno has a spare" }), /Skipped/);
+  assert.match(h.checkFurtherHop({ url: "https://d.example", requestText: "restarted twice\r\n\tneighbour  Eva Novak,\u2028Cejl 55, Brno has a spare" }), /Skipped/);
+  assert.equal(h.checkFurtherHop({ url: "https://d.example", requestText: "Is a spare screen in stock?" }), "");
+  assert.deepEqual(rowParts("restarted twice\n  neighbour Eva\u0085Yes"), ["restarted twice neighbour Eva Yes", "restarted twice", "neighbour Eva"]);
 });
 
 test("peerDescriptor reads the per-network handoff metadata", () => {

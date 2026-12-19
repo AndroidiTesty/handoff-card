@@ -9,6 +9,8 @@ export const DEMO_ROWS = [
   { field: "goal", text: "Repair if it costs less than a new phone." },
   { field: "contact", text: "Alex Doe, +1 555 0100" },          // locked by default (§3.3)
   { field: "place", text: "12 Example Street, Springfield" },   // locked by default (§3.3)
+  // M2: a time line, so the guesthouse in adopters/ (which asks for "time") gets something to show.
+  { field: "time", text: "Away 2 to 4 January, 2 adults; the repair can wait until after." },
 ];
 
 /** Build the demo card. `canary` adds a unique marker to the locked rows (tests, conformance). */

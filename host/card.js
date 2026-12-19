@@ -4,7 +4,7 @@ import { appendRow, deleteRow, setLock, createCard, LOCK_BY_DEFAULT } from "/lib
 import { exportCard, importCard } from "/lib/exchange.js";
 import { whatEachSiteSaw, looksLikeContact } from "/lib/consent.js";
 import { demoCard } from "/lib/demo.js";
-import { store, activeCardId, setActiveCard, notifyChanged, onChanged, el, issuerLabel, renderSaw, refuseFramed } from "/ui.js";
+import { store, activeCardId, setActiveCard, notifyChanged, onChanged, el, issuerLabel, renderSaw, refuseFramed, when } from "/ui.js";
 
 refuseFramed();
 const $ = s => document.querySelector(s);
@@ -46,7 +46,7 @@ function render() {
       el("td", { class: "mono" }, r.id),
       el("td", { class: "mono" }, r.field),
       el("td", { class: "text", text: r.deleted ? "(deleted)" : r.text + (r.truncated ? " [cut at 4096 bytes]" : "") }),
-      el("td", { class: "from" }, issuerLabel(r), el("div", { class: "mono" }, r.issued)),
+      el("td", { class: "from" }, issuerLabel(r), el("div", { class: "hint when", title: r.issued }, when(r.issued))),
       el("td", {}, lock), el("td", {}, del));
   }));
   whatEachSiteSaw(card).then(saw => renderSaw($("#saw"), saw, card));

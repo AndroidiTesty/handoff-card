@@ -19,9 +19,9 @@ export async function importCard(text) {
   catch (e) { return { ok: false, errors: [{ path: "", code: "malformed_json", message: String(e.message || e) }], failingRows: [] }; }
   const v = await verifyCard(card);
   if (!v.ok) return { ok: false, errors: v.errors, failingRows: v.failingRows };
-  // N5: whoever wrote the file chose every issuer.origin in it. Site rows that came in a file
-  // are marked, and the card host says so next to the origin (HC-3 covers rows it wrote itself).
-  // `imported` is outside the sha256 and the prev chain, so the card still verifies.
-  for (const r of card.rows) if (r && r.issuer && r.issuer.kind === "site") r.imported = true;
+  // N5, M4: whoever wrote the file chose every issuer in it, the holder's lines included. Every
+  // row that came in a file is marked, and the card host says so next to its issuer (HC-3 covers
+  // rows it wrote itself). `imported` is outside the sha256 and the prev chain, so the card still verifies.
+  for (const r of card.rows) if (r && typeof r === "object") r.imported = true;
   return { ok: true, card, errors: [], failingRows: [] };
 }
