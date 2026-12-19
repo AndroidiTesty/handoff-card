@@ -110,3 +110,18 @@ N1-N8 are now in SPEC 0.1.1. These notes are new; SPEC is not changed for them.
 - HC-15 in the peer binding is N/A: the answer comes back on the runtime's tool-result path, there is no separate transport that can be lost.
 - HC-16 "exact target origin": seen from outside as "a window opened for another origin delivers nothing to us and ignores us"; a component that posts to `"*"` is caught only if it also accepts forged answers (the broken site X does both).
 - The opaque-origin check of a component uses a sandboxed frame; a `file://` page is not opened (Playwright's `file://` has other rules).
+
+# v1.2 (task #4278): second review, SPEC 0.1.4
+
+## M1 · Further hop after the §5 line-break rule
+- Since 0.1.3 a multi-line row reaches the peer with its continuation lines indented, so a peer forwarding it word for word no longer matched the raw row text. The check now folds runs of white space and line breaks to one space and compares the whole row and each of its lines (at least 6 characters each). Still textual: a reworded row passes (§9).
+
+## M3 · "Remember" and the purpose
+- A remembered choice also records the purpose (white space folded). The same fields for another purpose ("Sell to advertisers") open the dialog again. Chosen over a sentence saying the purpose is outside the scope: the holder agreed to a reason, not only to fields.
+
+## M4 · Holder lines in a file
+- Import marks every row `imported`, not only site rows: a file can carry a holder line such as "From your bank: call ...". The card host shows it as "you · from a file", models see "holder (came in a file)". Cost: a holder who moves their own card sees the mark on their own lines, which is true.
+
+## `why` with a one-line component, fields not on the card
+- The one-line component sends only field names. It now reads its own origin's `/.well-known/handoff-card.json` and, for the request with the same `purpose` and no `network`, adds each field's `why`. A site without the file works as before.
+- The consent view lists the fields the request names that the card has no line for; the window shows them as "not on your card". Nothing about them goes to the site (HC-7).

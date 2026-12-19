@@ -12,7 +12,7 @@ Add it to a site with one line and one public file ([three steps](#add-it-to-you
 
 Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and follow "Try it in 60 seconds". Test any site: `pip install playwright`, `playwright install chromium`, `python conformance/hc_test.py <url>`.
 
-- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.3, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
+- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.4, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
 - **Is a site compatible?** `python conformance/hc_test.py <url>` prints PASS / FAIL / N/A for HC-1 … HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
 - **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line added. Local: `python serve.py`; public links come with deployment (`python build.py`).
 - **Why it is different:** (1) **a guarantee by code, not a probability**: a line the holder did not allow cannot leave, even when the model fails or is attacked by an instruction planted in a card line; (2) **an audit of what each site saw**, word for word; (3) **an open standard with a conformance test** anyone can run.
@@ -37,8 +37,8 @@ Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and f
                      "optional": [ { "field": "goal" }, { "field": "note" } ] } ],
      "card_host": { "default": "https://<card-host>", "holder_may_choose": true } }
    ```
-   Serve it with `Access-Control-Allow-Origin: *`. Fields: `device`, `item`, `fault`, `tried`, `goal`, `place`, `time`, `contact`, `note`, `answer`, or your own `x-…`.
-3. **Use the lines** (optional; with steps 1 and 2 alone the holder already shares and you receive). The lines arrive as an event; your answer can go back to the card:
+   The `why` of each field is shown to the holder in the consent window (the one-line component reads it from this file, for the request with the same purpose). Serve it with `Access-Control-Allow-Origin: *`. Fields: `device`, `item`, `fault`, `tried`, `goal`, `place`, `time`, `contact`, `note`, `answer`, or your own `x-…`.
+3. **Use the lines** (optional; with steps 1 and 2 alone the holder already shares, and the received lines show as text under the button; `data-show-lines="no"` hides them). The lines arrive as an event; your answer can go back to the card:
    ```js
    document.addEventListener("handoffcard:rows", ev => {
      const { status, rows, request } = ev.detail;      // status "ok" or "none"; rows [{field, text}]
@@ -66,7 +66,7 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 
 | What | Command |
 |---|---|
-| Unit tests (85) | `npm test`, or `test.cmd` (Windows) |
+| Unit tests (88) | `npm test`, or `test.cmd` (Windows) |
 | All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line added) |
 | Deployable folders | `python build.py [--origins H=https://…,S=…,P=…,D=…,G=…]` → `dist/<site>/`; check with `python serve.py --dist` |
 | Conformance test on one URL | `python conformance/hc_test.py http://127.0.0.2:8702` (needs `pip install playwright` and `playwright install chromium`; `--browser msedge` for Edge) |
@@ -81,7 +81,7 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, contact warning, hygiene) | 85/85 | `test/` |
+| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 88/88 | `test/` |
 | Conformance test on our origins: card host, three demo sites; a site without a card is "not adopted", a deliberately broken site fails | as expected | `docs/conformance/` |
 | Conformance test on a site we did not write (the organiser's guesthouse, +10 lines) | 5/5 PASS | `docs/conformance/G.txt` |
 | The test catches a "remember" that releases more than was granted (v1.0 rule put back) | HC-9 FAIL, as it should | `docs/conformance/remember_negative.txt` |

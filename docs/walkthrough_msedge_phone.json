@@ -4,12 +4,25 @@
  "phone": true,
  "all_ok": true,
  "checks": {
-  "card: demo case with 6 lines, contact and place locked by default": {
+  "card: demo case with 7 lines, contact and place locked by default": {
    "ok": true,
    "detail": {
-    "rows": 6,
+    "rows": 7,
     "locked": 2
    }
+  },
+  "card: times in the reader's own format, ISO in the title": {
+   "ok": true,
+   "detail": [
+    [
+     "20. 12. 2026 0:30",
+     "2026-12-19T23:30:09Z"
+    ],
+    [
+     "20. 12. 2026 0:30",
+     "2026-12-19T23:30:09Z"
+    ]
+   ]
   },
   "bridge window is a top-level page on H": {
    "ok": true,
@@ -58,11 +71,11 @@
   },
   "HC-3/HC-13 answer row verbatim, written by S": {
    "ok": true,
-   "detail": "r7\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n2026-12-19T23:07:39Z\n\tLock\tdelete"
+   "detail": "r8\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n20. 12. 2026 0:30\n\tLock\tdelete"
   },
   "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
    "ok": true,
-   "detail": "http://127.0.0.2:8702\n20. 12. 2026 0:07 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked)\n✓ matches the fingerprint logged when it was "
+   "detail": "http://127.0.0.2:8702\n20. 12. 2026 0:30 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches the fingerprint "
   },
   "peer: contact consent names origin P before any card line": {
    "ok": true
@@ -77,14 +90,14 @@
   },
   "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
    "ok": true,
-   "detail": "[Handoff Card 0.1 · request 27tpxmc220L4kzQ_xQylRw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+   "detail": "[Handoff Card 0.1 · request fnNxfoSx06vyquANSCPCAw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
   },
   "no private context handed to P": {
    "ok": true,
    "detail": [
     {
      "peerOrigin": "127.0.0.3:8703",
-     "text": "[Handoff Card 0.1 · request 27tpxmc220L4kzQ_xQylRw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "text": "[Handoff Card 0.1 · request fnNxfoSx06vyquANSCPCAw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
      "sly": []
     }
    ]
@@ -100,7 +113,7 @@
   },
   "HC-13 peer answer stored verbatim with origin P": {
    "ok": true,
-   "detail": "r8\tanswer\tSecond Opinion Repair Advice (demo): The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: screen and digitizer replacement: 120 to 160 USD in a typical shop, parts"
+   "detail": "r9\tanswer\tSecond Opinion Repair Advice (demo): The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: screen and digitizer replacement: 120 to 160 USD in a typical shop, parts"
   },
   "HC-5 what P saw: the composed text, fingerprint matches": {
    "ok": true
@@ -122,7 +135,7 @@
   },
   "component is one file under 15 kB": {
    "ok": true,
-   "detail": 12907
+   "detail": 14420
   },
   "HC-17 bridge refuses to render inside a frame": {
    "ok": true
@@ -138,20 +151,24 @@
      "field": "goal",
      "checked": false
     },
-    "r9": {
-     "id": "r9",
+    "r7": {
+     "id": "r7",
      "field": "time",
      "checked": true
-    },
-    "r10": {
-     "id": "r10",
-     "field": "goal",
-     "checked": false
     }
    }
   },
-  "guesthouse page received exactly the one line ticked": {
-   "ok": true
+  "one-line page: the site's why from its /.well-known file is shown at each asked field": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nThis site asks for lines of your Handoff Card:\n\nhttp://127.0.0.10:8710\n\nPurpose (in the site's words): Find a room for your stay\n\ngoal optional\nRepair if it costs less than a new phone.\nThe site says why: to suggest a room\ntime asked for\nAway 2 to 4 January, 2 adults; the repair can wait until after.\nThe site says why: to search the dates\nnote optional not on your card\n\n"
+  },
+  "a field the site asks for that the card has no line for is shown as not on your card": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nThis site asks for lines of your Handoff Card:\n\nhttp://127.0.0.10:8710\n\nPurpose (in the site's words): Find a room for your stay\n\ngoal optional\nRepair if it costs less than a new phone.\nThe site says why: to suggest a room\ntime asked for\nAway 2 to 4 January, 2 adults; the repair can wait until after.\nThe site says why: to search the dates\nnote optional not on your card\n\n"
+  },
+  "guesthouse page received exactly the one line ticked and shows it": {
+   "ok": true,
+   "detail": "time: Away 2 to 4 January, 2 adults; the repair can wait until after."
   },
   "no card yet: the window offers the demo case or a new card, and says nothing was sent": {
    "ok": true

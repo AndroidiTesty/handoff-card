@@ -2,6 +2,19 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.2 (draft, 20 December 2026)
+
+From the second review (findings M1 to M4) and the product owner proxy's second round. SPEC revision 0.1.4.
+
+- **Further hops (M1):** a multi-line line passed on word for word as the peer received it (indented), or one of its lines alone, is now refused; the check folds white space and line breaks. v1.1 let both through (the reviewer's probe); unit test in `test/peer.test.js`.
+- **Demo case has a time line (M2):** the guesthouse in `adopters/` now gets a line from the demo case alone, and the one-line component shows the received lines as text under its button (`data-show-lines="no"` hides them).
+- **"Remember" covers one purpose (M3):** the same fields for another purpose open the dialog again (HC-9).
+- **Every line from a file is marked (M4):** holder lines too ("came in a file"), on the card, in the dialog and for models (HC-20).
+- **Consent window:** the `why` from the site's `/.well-known/handoff-card.json` is shown at each field even when the page has only the one-line component; a field the site asks for that the card has no line for is shown as "not on your card" (the site is still not told).
+- **Card table:** times in the reader's own format, ISO in the tooltip.
+- U+0085, VT and FF also count as line breaks in the peer template (§5).
+- Unit tests 88; walkthrough 31 checks, desktop and phone.
+
 ## 1.1 (draft, 20 December 2026)
 
 From the first review (findings N1 to N9) and the product owner proxy's first round (Z1 to Z4). SPEC revision 0.1.3.

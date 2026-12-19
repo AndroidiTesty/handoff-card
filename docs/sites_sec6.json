@@ -59,11 +59,11 @@
   },
   "S: booked, then read the booking back (read_booking summary is the answer)": {
    "ok": true,
-   "detail": "Quickfix Repair booking QF-OSODHX: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately. I offered to save this booking to your Handoff Card (your card says: stored)."
+   "detail": "Quickfix Repair booking QF-FWVHBI: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately. I offered to save this booking to your Handoff Card (your card says: stored)."
   },
   "S: answer offered to the card is the read-back booking, word for word": {
    "ok": true,
-   "detail": "Quickfix Repair booking QF-OSODHX: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately."
+   "detail": "Quickfix Repair booking QF-FWVHBI: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately."
   },
   "S: holder switched to card host H2; the window opened on H2, which has no card, offered one; declined, nothing was shared": {
    "ok": true,
