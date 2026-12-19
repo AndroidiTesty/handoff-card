@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handoff Card</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/card.js"></script>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Handoff Card</h1>
+    <span class="origin" id="host-origin"></span>
+    <span class="badge">demo card host · your card stays in this browser</span>
+  </header>
+  <div class="errors" id="errors" role="alert"></div>
+
+  <section class="panel" aria-labelledby="card-h">
+    <h2 id="card-h">Your case: <span id="card-title"></span></h2>
+    <p class="hint">Each line says who wrote it. Locked lines never leave this card; you can lock and unlock only here. Sites get only the lines you tick when they ask.</p>
+    <div id="empty" hidden>
+      <p>No card in this browser yet.</p>
+      <button class="primary" id="load-demo">Load the demo case (Acme Phone 7)</button>
+    </div>
+    <table class="rows" id="rows" hidden>
+      <thead><tr><th>Line</th><th>Field</th><th>Text</th><th>Written by</th><th>Lock</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <form class="row-form" id="add-form" hidden>
+      <select id="add-field" aria-label="field">
+        <option>fault</option><option>tried</option><option>goal</option><option>device</option><option>item</option>
+        <option>time</option><option>note</option><option>contact</option><option>place</option>
+      </select>
+      <input type="text" id="add-text" placeholder="Add a line in your own words" aria-label="text">
+      <button class="primary" type="submit">Add line</button>
+      <span id="add-warn" class="badge warn" hidden>This looks like contact details. Consider the contact field, which is locked by default.</span>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="saw-h">
+    <h2 id="saw-h">What each site saw</h2>
+    <p class="hint">Every request, per site address: what you decided and the exact text that left this card.</p>
+    <div id="saw"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="file-h">
+    <h2 id="file-h">Move your card</h2>
+    <div class="toolbar">
+      <button id="export">Export card (JSON)</button>
+      <label class="badge">Import <input type="file" id="import" accept=".json,application/json" style="width:180px"></label>
+      <a href="/assistant.html">Case assistant (peer binding demo)</a>
+      <button id="reset" class="small">Delete this card from the browser</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

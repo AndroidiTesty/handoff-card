@@ -1,0 +1,132 @@
+// Shared UI of the card host: the row consent dialog, the answer confirmation and the
+// "what each site saw" panel. Everything from a card or a site is rendered as text (HC-21).
+import { IdbStore } from "/lib/store.js";
+
+export const store = new IdbStore("handoff-card");
+const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("handoff-card") : null;
+export const notifyChanged = () => { try { channel?.postMessage("changed"); } catch {} };
+export const onChanged = fn => channel?.addEventListener("message", fn);
+
+/** The holder's active card id: the one chosen on the card page, else the newest. */
+export async function activeCardId() {
+  let id = null;
+  try { id = localStorage.getItem("hc.active"); } catch {}
+  const list = await store.list();
+  if (id && list.some(c => c.id === id)) return id;
+  if (!list.length) return null;
+  list.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+  return list[0].id;
+}
+export function setActiveCard(id) { try { localStorage.setItem("hc.active", id); } catch {} }
+
+/** HC-17 belt and braces: the header says frame-ancestors 'none'; a host that cannot send headers still refuses to work framed. */
+export function refuseFramed() {
+  if (window.top !== window.self) {
+    document.documentElement.replaceChildren();
+    throw new Error("Handoff Card pages do not work inside a frame.");
+  }
+}
+
+export function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return e;
+}
+
+export function issuerLabel(row) {
+  if (row.issuer.kind !== "site") return el("span", { class: "badge" }, "you");
+  const bits = [row.issuer.origin];
+  if (row.issuer.tool) bits.push("· " + row.issuer.tool);
+  return el("span", { class: "badge site" }, bits.join(" "));
+}
+
+/**
+ * Row consent (HC-8): origin, purpose, each proposed row with its exact text and its own
+ * toggle; locked rows greyed and not selectable; a free note; "remember" for the session.
+ * Resolves to { ids, note, remember } or null (declined).
+ */
+export function renderConsent(box, view, info) {
+  return new Promise(resolve => {
+    const items = view.rows.map(r => {
+      const cb = el("input", { type: "checkbox", "data-row": r.id, disabled: !r.selectable, checked: r.selected, "aria-label": `share ${r.field}` });
+      const tags = [];
+      if (r.lock) tags.push(el("span", { class: "badge lock" }, "locked · never leaves this card"));
+      else if (r.inWants) tags.push(el("span", { class: "badge" }, "asked for"));
+      else if (r.inOptional) tags.push(el("span", { class: "badge" }, "optional"));
+      if (r.proposed) tags.push(el("span", { class: "badge" }, "suggested by your assistant"));
+      if (r.looksLikeContact) tags.push(el("span", { class: "badge warn" }, "looks like contact details"));
+      if (r.issuer?.kind === "site") tags.push(el("span", { class: "badge site" }, "from " + r.issuer.origin));
+      return el("li", { class: r.lock ? "locked" : "" }, cb, el("div", {},
+        el("div", {}, el("span", { class: "f" }, r.field), " ", ...tags),
+        el("div", { class: "t", text: r.lock ? r.text : r.text })));
+    });
+    const dropped = (info.dropped || view.dropped || []).length
+      ? el("p", { class: "hint" }, "Your assistant also suggested " + (info.dropped || view.dropped).map(d => `${d.id} (${d.reason})`).join(", ") + "; those cannot be sent.")
+      : null;
+    const note = el("textarea", { id: "hc-note", placeholder: "Optional note in your own words (it becomes a line on your card and goes with this answer)" });
+    const remember = el("input", { type: "checkbox", id: "hc-remember" });
+    const share = el("button", { class: "primary", id: "hc-share" }, "Share selected lines");
+    const decline = el("button", { id: "hc-decline" }, "Don't share");
+    const finish = v => { share.disabled = decline.disabled = true; resolve(v); };
+    share.addEventListener("click", () => finish({
+      ids: [...box.querySelectorAll("input[data-row]")].filter(c => c.checked && !c.disabled).map(c => c.dataset.row),
+      note: note.value, remember: remember.checked,
+    }));
+    decline.addEventListener("click", () => finish(null));
+    const where = info.binding === "peer"
+      ? [el("p", {}, "Your assistant wants to hand your case to the agents of"), el("div", { class: "who", id: "hc-origin" }, info.origin),
+         el("p", { class: "hint" }, "Network: ", el("span", { class: "mono" }, info.network))]
+      : [el("p", {}, "This site asks for lines of your Handoff Card:"), el("div", { class: "who", id: "hc-origin" }, info.origin)];
+    box.replaceChildren(el("div", { class: "consent" },
+      el("h2", {}, "Share lines of your card?"), ...where,
+      el("p", { class: "purpose" }, el("strong", {}, "Purpose (in the site's words): "), el("span", { id: "hc-purpose", text: info.purpose })),
+      items.length ? el("ul", { class: "pick" }, items) : el("p", { id: "hc-nothing" }, "Your card has no lines this site asks for."),
+      dropped,
+      el("p", { class: "hint" }, "Only the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist."),
+      note,
+      el("label", { class: "opt" }, remember, " Remember for ", info.origin, " until I close this window (locks still apply)"),
+      el("div", { class: "actions" }, share, decline)));
+  });
+}
+
+/** Answer confirmation (HC-14): origin and the exact text. Resolves { ok, auto }. */
+export function renderConfirm(box, info) {
+  return new Promise(resolve => {
+    const auto = el("input", { type: "checkbox", id: "hc-auto" });
+    const add = el("button", { class: "primary", id: "hc-add" }, "Add to my card");
+    const no = el("button", { id: "hc-skip" }, "Don't add");
+    const finish = v => { add.disabled = no.disabled = true; resolve(v); };
+    add.addEventListener("click", () => finish({ ok: true, auto: auto.checked }));
+    no.addEventListener("click", () => finish({ ok: false }));
+    box.replaceChildren(el("div", { class: "consent" },
+      el("h2", {}, "Add this answer to your card?"),
+      el("div", { class: "who" }, info.origin),
+      info.network ? el("p", { class: "hint" }, "Network: ", el("span", { class: "mono" }, info.network)) : null,
+      info.tool ? el("p", { class: "hint" }, "Tool named by the site: ", el("span", { class: "mono", text: info.tool })) : null,
+      el("pre", { class: "sent", id: "hc-answer", text: info.text }),
+      info.truncated ? el("p", { class: "hint" }, "The answer was longer than 4096 bytes and is cut here; the line will say so.") : null,
+      el("p", { class: "hint" }, "It is stored word for word, marked with the address above. It is the site's claim, not a fact."),
+      el("label", { class: "opt" }, auto, " Add answers from ", info.origin, " without asking until I close this window"),
+      el("div", { class: "actions" }, add, no)));
+  });
+}
+
+/** "What each site saw" (HC-5). */
+export function renderSaw(box, saw) {
+  if (!saw.length) { box.replaceChildren(el("p", { class: "hint" }, "No site has asked for lines yet.")); return; }
+  box.replaceChildren(...saw.map(({ origin, entries }) => el("div", { class: "saw-origin" },
+    el("h3", {}, origin),
+    ...entries.map(e => el("div", { class: "saw-entry " + e.decision },
+      el("div", { class: "meta" }, `${e.at} · ${e.decision} · ${e.binding === "peer" ? "peer network " + (e.network || "") : "embed"} · request ${e.request}`),
+      e.rows.length
+        ? el("pre", { class: "sent", text: e.text })
+        : el("div", { class: "hint" }, "Nothing was sent."),
+      e.rows.length ? el("div", { class: "meta" }, e.verified ? "✓ matches the fingerprint logged when it was sent" : `⚠ cannot be shown in full: ${e.missing.join(", ")} deleted since`) : null)))));
+}
