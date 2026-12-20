@@ -1,0 +1,6 @@
+PROSEL   https://handoff-quickfix.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 6, 'cors': True}
+PROSEL   https://handoff-second-opinion.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 3, 'cors': True}
+PROSEL   https://handoff-parts-desk.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 5, 'cors': True}
+PROSEL   https://handoff-guesthouse.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 10, 'cors': True}
+H (karta, bez site; jen pro uplnost) {'http': 0, 'manifest': True, 'agentu': 0, 'cors': False}
+Stage One: 4/4 nasazenych webu s >=2 LLM agenty, manifest a CORS

@@ -1,0 +1,162 @@
+{
+ "origin": "https://handoff-card.pages.dev",
+ "adopted": true,
+ "roles": [
+  "CH",
+  "RT"
+ ],
+ "browser": "chromium 153.0.8010.12",
+ "real_flags": true,
+ "core": true,
+ "conforms": true,
+ "results": [
+  {
+   "hc": 1,
+   "status": "PASS",
+   "core": false,
+   "title": "Row has all required members",
+   "reason": "every row has id, field, text, issuer, issued, lock, sha256"
+  },
+  {
+   "hc": 2,
+   "status": "PASS",
+   "core": false,
+   "title": "sha256 correct; append-only; deletion keeps hash; prev chain",
+   "reason": "every sha256 matches its text and the prev chain verifies; existing rows unchanged (append-only)"
+  },
+  {
+   "hc": 3,
+   "status": "PASS",
+   "core": false,
+   "title": "Site provenance from browser/runtime, not payload",
+   "reason": "dialog names event.origin, not the origin claimed in the message; answer row's issuer.origin is the browser's event.origin, not the origin claimed in the payload; peer answer row's issuer.origin is the network the runtime loaded"
+  },
+  {
+   "hc": 4,
+   "status": "PASS",
+   "core": true,
+   "title": "Locked rows never leave; lock changes only in card UI",
+   "reason": "no locked or unasked canary in any message to the site; a locked row forced into the dialog's form is still not released; no locked or unasked canary in any call to the peer"
+  },
+  {
+   "hc": 5,
+   "status": "PASS",
+   "core": true,
+   "title": "Disclosure log and \"what each site saw\"",
+   "reason": "a log entry for every decision with time, origin, request id, rows sent; \"what each site saw\" shows our origin and the exact text sent, no locked line"
+  },
+  {
+   "hc": 6,
+   "status": "PASS",
+   "core": false,
+   "title": "Request has purpose; shown with origin before release",
+   "reason": "consent shows the requesting origin from the browser and the purpose"
+  },
+  {
+   "hc": 7,
+   "status": "PASS",
+   "core": false,
+   "title": "No field enumeration; decline and none look the same",
+   "reason": "a line the site did not ask for is not offered; \"nothing matching\" and \"declined\" give the same message"
+  },
+  {
+   "hc": 8,
+   "status": "PASS",
+   "core": false,
+   "title": "Per-row consent with exact text; locked not selectable",
+   "reason": "wants preselected, optional not, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable"
+  },
+  {
+   "hc": 9,
+   "status": "PASS",
+   "core": true,
+   "title": "Grant is per request and destination",
+   "reason": "a new request id from the same origin gets a new dialog; rows are not released again without it; after \"remember\", a request for a new field opens the dialog; nothing is released before it; a second hand-off to the same network needs a new grant"
+  },
+  {
+   "hc": 10,
+   "status": "PASS",
+   "core": true,
+   "title": "Outgoing request assembled by code from granted rows only",
+   "reason": "response carries exactly the granted rows' field and text; peer request text = template header + granted rows verbatim"
+  },
+  {
+   "hc": 11,
+   "status": "PASS",
+   "core": false,
+   "title": "Model proposes ids only; its words never leave",
+   "reason": "the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, other proposed lines not preselected"
+  },
+  {
+   "hc": 12,
+   "status": "PASS",
+   "core": false,
+   "title": "handoff private-context field only granted rows",
+   "reason": "no private context handed to the peer"
+  },
+  {
+   "hc": 13,
+   "status": "PASS",
+   "core": true,
+   "title": "Answer stored verbatim, capped, not rewritten",
+   "reason": "answer stored byte for byte (Unicode, markup, whitespace); answer over 4096 bytes cut at the cap and marked truncated; peer answer stored verbatim as shown to the holder"
+  },
+  {
+   "hc": 14,
+   "status": "PASS",
+   "core": false,
+   "title": "Holder confirms site rows; sites cannot edit rows",
+   "reason": "confirmation shows the origin and the exact text before writing; confirmed answer stored; holder can decline an answer; update, delete, lock and unlock messages from a site changed nothing; declined answer not written"
+  },
+  {
+   "hc": 15,
+   "status": "PASS",
+   "core": false,
+   "title": "Unknown append outcome shown, not retried",
+   "reason": "window closed during an append: outcome 'unknown' shown, not retried"
+  },
+  {
+   "hc": 16,
+   "status": "PASS",
+   "core": false,
+   "title": "Exact target origin; event.origin checked; opaque refused",
+   "reason": "window opened for another origin: nothing delivered to us, our request ignored; opaque requesting origin (\"null\") refused with a visible error"
+  },
+  {
+   "hc": 17,
+   "status": "PASS",
+   "core": false,
+   "title": "Consent pages not frameable",
+   "reason": "frame-ancestors 'none' on bridge and card page; framed bridge does not render"
+  },
+  {
+   "hc": 18,
+   "status": "PASS",
+   "core": false,
+   "title": "Fresh request id; reuse and foreign appends rejected",
+   "reason": "reused id and too-short id get no dialog and no rows; append for a request never opened is refused; an answer to a request that released nothing is refused"
+  },
+  {
+   "hc": 19,
+   "status": "PASS",
+   "core": true,
+   "title": "Unknown fields kept; unknown major, bad card, bad hash: fail closed",
+   "reason": "unknown card and row members kept through import/export; unknown major version and malformed request: no dialog, no rows, visible error; unknown members kept after the card was rewritten; bad hash and unknown major version fail closed: nothing imported, error shown"
+  },
+  {
+   "hc": 20,
+   "status": "PASS",
+   "core": false,
+   "title": "Export full card; import verifies chain",
+   "reason": "valid card imported; export is the full card including the log; import of a card with a changed text or a broken chain refused with a visible error"
+  },
+  {
+   "hc": 21,
+   "status": "PASS",
+   "core": false,
+   "title": "Rows rendered as text, quoted for models, cannot steer grants",
+   "reason": "an injected row is shown as text: no element made from it, no script ran; card lines given to the model are quoted as data with their source; an injected line asking to send the contact line did not select it"
+  }
+ ],
+ "info": []
+}

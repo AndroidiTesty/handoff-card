@@ -18,7 +18,7 @@ Usage: python serve.py            (all, until Ctrl+C)
        python serve.py H          (one)
        python serve.py --dist     (the folders built by build.py, nothing mapped)
 """
-import sys, threading
+import json, os, sys, threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -36,7 +36,13 @@ SITES = {
 }
 HOSTS = ("H", "H2")
 DEMO = ("S", "P", "D")
+ORIGIN_LOCAL = {k: f"http://{h}:{p}" for k, (h, p, _) in SITES.items()}
 ORIGIN = {k: f"http://{h}:{p}" for k, (h, p, _) in SITES.items()}
+# HC_PUBLIC=1: the e2e scripts run against the deployed origins of deploy/public_origins.json (H2 = a second
+# deployment of the card host); serve.start() then starts nothing.
+PUBLIC = bool(os.environ.get("HC_PUBLIC"))
+if PUBLIC:
+    ORIGIN.update(json.loads((ROOT / "deploy" / "public_origins.json").read_text(encoding="utf-8")))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -79,6 +85,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 def start(keys):
     servers = []
+    if PUBLIC:
+        return servers
     for k in keys:
         host, port, root = SITES[k]
         h = type(f"Handler{k}", (Handler,), {"site": k})

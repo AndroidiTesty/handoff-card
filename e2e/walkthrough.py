@@ -18,7 +18,7 @@ sys.modules.pop("serve", None)
 import serve  # noqa: E402
 
 H, S, P, D, G = (serve.ORIGIN[k] for k in "HSPDG")
-SHOTS = ROOT / "docs" / "shots"
+SHOTS = ROOT / "docs" / "shots" / ("public" if serve.PUBLIC else "")
 CONTACT = "Alex Doe, +1 555 0100"
 PLACE = "12 Example Street, Springfield"
 checks = {}
@@ -245,7 +245,8 @@ def main():
             s.shutdown()
     ok = all(c["ok"] for c in checks.values())
     out = json.dumps({"browser": browser_name, "headless": headless, "phone": phone, "all_ok": ok, "checks": checks}, indent=1, ensure_ascii=False)
-    (ROOT / "docs" / f"walkthrough_{browser_name}{'_phone' if phone else ''}.json").write_text(out + "\n", encoding="utf-8")
+    (ROOT / "docs" / "public").mkdir(exist_ok=True) if serve.PUBLIC else None
+    (ROOT / "docs" / ("public" if serve.PUBLIC else "") / f"walkthrough_{browser_name}{'_phone' if phone else ''}.json").write_text(out + "\n", encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(out)
     return 0 if ok else 1

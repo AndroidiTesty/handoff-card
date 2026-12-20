@@ -31,7 +31,7 @@ import serve  # noqa: E402
 
 O = serve.ORIGIN
 H, H2, S, P, D = O["H"], O["H2"], O["S"], O["P"], O["D"]
-SHOTS = ROOT / "docs" / "shots"
+SHOTS = ROOT / "docs" / "shots" / ("public" if serve.PUBLIC else "")
 checks = {}
 
 
@@ -40,7 +40,8 @@ def check(name, ok, detail=None):
 
 
 def get(url):
-    with urllib.request.urlopen(url, timeout=10) as r:
+    # a named client: Cloudflare Pages answers the default Python-urllib agent with 403
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "handoff-card-e2e/1.2"}), timeout=10) as r:
         return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
 
 
@@ -147,12 +148,13 @@ def main():
                 s2.click(".handoff-card button")
             br2 = pi.value
             br2.wait_for_load_state()
+            # (a static host may serve bridge.html as /bridge: Cloudflare Pages does)
             # H2 has no card: its window offers one (Z3); the holder says no, and the site gets "none"
             br2.wait_for_selector("#hc-load-demo", timeout=15000)
             br2.click("#hc-decline")
             s2.wait_for_selector("#result:not([hidden])", timeout=15000)
             check("S: holder switched to card host H2; the window opened on H2, which has no card, offered one; declined, nothing was shared",
-                  br2.url.startswith(H2 + "/hc/0.1/bridge.html") and "Nothing was shared" in s2.inner_text("#got"), br2.url)
+                  br2.url.startswith(H2 + "/hc/0.1/bridge") and "Nothing was shared" in s2.inner_text("#got"), br2.url)
             br2.close()
             s2.reload()
             s2.wait_for_selector(".handoff-card .hc-change-host")
@@ -210,7 +212,8 @@ def main():
             srv.shutdown()
     ok = all(c["ok"] for c in checks.values())
     out = json.dumps({"browser": browser_name, "all_ok": ok, "checks": checks}, indent=1, ensure_ascii=False)
-    (ROOT / "docs" / "sites_sec6.json").write_text(out + "\n", encoding="utf-8")
+    (ROOT / "docs" / "public").mkdir(exist_ok=True) if serve.PUBLIC else None
+    (ROOT / "docs" / ("public" if serve.PUBLIC else "") / "sites_sec6.json").write_text(out + "\n", encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(out)
     return 0 if ok else 1

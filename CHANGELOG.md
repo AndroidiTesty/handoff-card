@@ -2,6 +2,14 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.2.1 (deployment, 20 December 2026)
+
+No change to the standard or to the code of the card host and the sites. Deployed on five origins (Cloudflare Pages), checked there.
+
+- **`python build.py --public`** builds the folders for the origins in `deploy/public_origins.json`; every demo folder now carries its own `_headers` (CORS, COOP for Quickfix Repair), so the headers are part of the build, not a hand setting on the host.
+- **`HC_PUBLIC=1`** runs `e2e/sites_sec6.py` and `e2e/runtime_sec6.py` against the deployed origins; results in `docs/public/` (conformance test on the five origins, sites 21/21, runtime 17/17, Stage One 4/4).
+- Found on deployment: Cloudflare Pages answers the default `Python-urllib` agent with 403 and serves `bridge.html` as `/bridge`; the e2e check names its client and accepts both.
+
 ## 1.2 (draft, 20 December 2026)
 
 From the second review (findings M1 to M4) and the product owner proxy's second round. SPEC revision 0.1.4.

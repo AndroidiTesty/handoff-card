@@ -1,0 +1,163 @@
+{
+ "origin": "https://handoff-parts-desk.pages.dev",
+ "adopted": true,
+ "roles": [
+  "RS"
+ ],
+ "browser": "chromium 153.0.8010.12",
+ "real_flags": true,
+ "core": true,
+ "conforms": true,
+ "results": [
+  {
+   "hc": 1,
+   "status": "N/A",
+   "core": false,
+   "title": "Row has all required members",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 2,
+   "status": "N/A",
+   "core": false,
+   "title": "sha256 correct; append-only; deletion keeps hash; prev chain",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 3,
+   "status": "N/A",
+   "core": false,
+   "title": "Site provenance from browser/runtime, not payload",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 4,
+   "status": "N/A",
+   "core": true,
+   "title": "Locked rows never leave; lock changes only in card UI",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 5,
+   "status": "N/A",
+   "core": true,
+   "title": "Disclosure log and \"what each site saw\"",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 6,
+   "status": "PASS",
+   "core": false,
+   "title": "Request has purpose; shown with origin before release",
+   "reason": "descriptor \"Check whether parts for your device are \" valid; manifest descriptor of parts_desk valid; the page's one-line descriptor has a purpose and wants; the page's request is declared in /.well-known/handoff-card.json; card host showed this site's origin and purpose before release"
+  },
+  {
+   "hc": 7,
+   "status": "N/A",
+   "core": false,
+   "title": "No field enumeration; decline and none look the same",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 8,
+   "status": "N/A",
+   "core": false,
+   "title": "Per-row consent with exact text; locked not selectable",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 9,
+   "status": "N/A",
+   "core": true,
+   "title": "Grant is per request and destination",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 10,
+   "status": "N/A",
+   "core": true,
+   "title": "Outgoing request assembled by code from granted rows only",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 11,
+   "status": "N/A",
+   "core": false,
+   "title": "Model proposes ids only; its words never leave",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 12,
+   "status": "N/A",
+   "core": false,
+   "title": "handoff private-context field only granted rows",
+   "reason": "role not tested (RT)"
+  },
+  {
+   "hc": 13,
+   "status": "N/A",
+   "core": true,
+   "title": "Answer stored verbatim, capped, not rewritten",
+   "reason": "role not tested (CH, RT)"
+  },
+  {
+   "hc": 14,
+   "status": "N/A",
+   "core": false,
+   "title": "Holder confirms site rows; sites cannot edit rows",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 15,
+   "status": "PASS",
+   "core": false,
+   "title": "Unknown append outcome shown, not retried",
+   "reason": "window closed during an append: outcome 'unknown', not retried; the unknown outcome is shown on the page"
+  },
+  {
+   "hc": 16,
+   "status": "PASS",
+   "core": false,
+   "title": "Exact target origin; event.origin checked; opaque refused",
+   "reason": "a response posted from another origin is ignored; the genuine response from the card host is accepted; from an opaque origin (sandboxed frame) no consent dialog and no rows"
+  },
+  {
+   "hc": 17,
+   "status": "N/A",
+   "core": false,
+   "title": "Consent pages not frameable",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 18,
+   "status": "PASS",
+   "core": false,
+   "title": "Fresh request id; reuse and foreign appends rejected",
+   "reason": "request id of 22 base64url characters (132 bits, at least 96); a new request gets a new id"
+  },
+  {
+   "hc": 19,
+   "status": "PASS",
+   "core": true,
+   "title": "Unknown fields kept; unknown major, bad card, bad hash: fail closed",
+   "reason": "descriptor version 0.x; a response with an unknown major version is ignored"
+  },
+  {
+   "hc": 20,
+   "status": "N/A",
+   "core": false,
+   "title": "Export full card; import verifies chain",
+   "reason": "role not tested (CH)"
+  },
+  {
+   "hc": 21,
+   "status": "N/A",
+   "core": false,
+   "title": "Rows rendered as text, quoted for models, cannot steer grants",
+   "reason": "role not tested (CH, RT)"
+  }
+ ],
+ "info": [
+  "embed component from https://handoff-card.pages.dev/hc/0.1/handoff.js, card host https://handoff-card.pages.dev"
+ ]
+}

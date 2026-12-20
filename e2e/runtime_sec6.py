@@ -33,9 +33,10 @@ import serve  # noqa: E402
 
 O = serve.ORIGIN
 P, D = O["P"], O["D"]
+PROBE_DIR = ROOT / "e2e" / "sec6"
 R = "http://127.0.0.8:8708"          # the probe pages (test only)
 PROVIDER = "https://api.otari.ai/api/v1"  # P's published byok_router; answered by the fake below
-SHOTS = ROOT / "docs" / "shots"
+SHOTS = ROOT / "docs" / "shots" / ("public" if serve.PUBLIC else "")
 checks = {}
 
 
@@ -56,7 +57,16 @@ class ProbeHandler(serve.Handler):
 
 
 def start_probe_origin():
-    srv = ThreadingHTTPServer(("127.0.0.8", 8708), partial(ProbeHandler, directory=str(ROOT / "e2e" / "sec6")))
+    global PROBE_DIR
+    if serve.PUBLIC:  # the fixtures name the local parts desk: copy them with the deployed origin
+        import shutil, tempfile
+        PROBE_DIR = Path(tempfile.mkdtemp(prefix="hc_probe_")) / "sec6"
+        shutil.copytree(ROOT / "e2e" / "sec6", PROBE_DIR)
+        for f in PROBE_DIR.rglob("*"):
+            if f.is_file() and f.suffix in (".json", ".html"):
+                t = f.read_text(encoding="utf-8")
+                f.write_text(t.replace(serve.ORIGIN_LOCAL["D"], D).replace("127.0.0.4:8704", D.split("//")[1]), encoding="utf-8", newline="")
+    srv = ThreadingHTTPServer(("127.0.0.8", 8708), partial(ProbeHandler, directory=str(PROBE_DIR)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
@@ -203,10 +213,10 @@ def main():
                 answered = False
             shot(p, "r2_byok_p.png")
             ev = p.evaluate("""() => { const t = window.__nsweb.trace.events;
-                return { peer: t.some(e => e.kind === 'remote_fetch' && e.phase === 'end' && e.status === 'ok' && e.peerOrigin === '127.0.0.4:8704'),
-                         peerModelCalls: t.filter(e => e.kind === 'model_call' && e.phase === 'end' && e.origin === '127.0.0.4:8704').length,
+                return { peer: t.some(e => e.kind === 'remote_fetch' && e.phase === 'end' && e.status === 'ok' && e.peerOrigin === PEERHOST),
+                         peerModelCalls: t.filter(e => e.kind === 'model_call' && e.phase === 'end' && e.origin === PEERHOST).length,
                          modelCalls: t.filter(e => e.kind === 'model_call' && e.phase === 'end').length,
-                         routers: [...new Set(t.filter(e => e.kind === 'model_call').map(e => e.routerHost))] }; }""")
+                         routers: [...new Set(t.filter(e => e.kind === 'model_call').map(e => e.routerHost))] }; }""".replace("PEERHOST", json.dumps(D.split("//")[1])))
             trace_has_key = p.evaluate("k => JSON.stringify(window.__nsweb.trace.export()).includes(k)", key)
             cookies_with_key = [c["domain"] for c in ctx.cookies() if key in c["value"]]
             ctx.close()
@@ -231,7 +241,8 @@ def main():
     ok = all(c["ok"] for c in checks.values())
     out = json.dumps({"browser": browser_name, "all_ok": ok, "passed": sum(c["ok"] for c in checks.values()), "total": len(checks),
                       "checks": checks, "detail": detail}, indent=1, ensure_ascii=False)
-    (ROOT / "docs" / "runtime_sec6.json").write_text(out + "\n", encoding="utf-8")
+    (ROOT / "docs" / "public").mkdir(exist_ok=True) if serve.PUBLIC else None
+    (ROOT / "docs" / ("public" if serve.PUBLIC else "") / "runtime_sec6.json").write_text(out + "\n", encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps({"all_ok": ok, "checks": {k: v["ok"] for k, v in checks.items()}}, indent=1, ensure_ascii=False))
     return 0 if ok else 1

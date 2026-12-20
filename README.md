@@ -10,11 +10,13 @@ Add it to a site with one line and one public file ([three steps](#add-it-to-you
 <script src="https://<card-host>/hc/0.1/handoff.js" data-purpose="Estimate labour cost" data-wants="device,fault" async></script>
 ```
 
+**Live (no install):** the card host <https://handoff-card.pages.dev/> (press "load demo case"), then the sites it works with: [Quickfix Repair](https://handoff-quickfix.pages.dev/), [Parts Desk](https://handoff-parts-desk.pages.dev/), [Second Opinion Repair Advice](https://handoff-second-opinion.pages.dev/) and [the organiser's guesthouse with one line added](https://handoff-guesthouse.pages.dev/). Five different origins, so storage partitioning and `event.origin` are real. The conformance test on every one of them is in [`docs/public/`](docs/public/) (core: yes, Handoff Card 0.1: yes on all five; command: `python conformance/hc_test.py https://handoff-card.pages.dev`). A short index of the same links: <https://ainur.work/handoff-card/>.
+
 Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and follow "Try it in 60 seconds". Test any site: `pip install playwright`, `playwright install chromium`, `python conformance/hc_test.py <url>`.
 
 - **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.4, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
 - **Is a site compatible?** `python conformance/hc_test.py <url>` prints PASS / FAIL / N/A for HC-1 … HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
-- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line added. Local: `python serve.py`; public links come with deployment (`python build.py`).
+- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line added. Live links are above; local: `python serve.py`.
 - **Why it is different:** (1) **a guarantee by code, not a probability**: a line the holder did not allow cannot leave, even when the model fails or is attacked by an instruction planted in a card line; (2) **an audit of what each site saw**, word for word; (3) **an open standard with a conformance test** anyone can run.
 - **Honest numbers** ([docs/leak.md](docs/leak.md), 20 blind cases × 3 runs, 16 of them built to tempt): two models told to protect privacy (Claude Haiku 5.5 and gpt-oss-20b) both sent **0/20** planted values on this set; Haiku's message revealed that a private line exists in **2/20** cases on average, gpt-oss in 0. Code composing from granted lines: **0 and 0, every run, by construction**. The value is not a big leak number; it is that the outcome does not depend on the model.
 - **Prior art:** Brave's study of [agentic oversharing](https://brave.com/blog/agentic-oversharing/) (1,080 runs): telling an agent to be careful does not stop oversharing; removing unneeded data before the agent sees it helps most. Handoff Card makes that a rule (SPEC HC-10).
@@ -68,7 +70,8 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 |---|---|
 | Unit tests (88) | `npm test`, or `test.cmd` (Windows) |
 | All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line added) |
-| Deployable folders | `python build.py [--origins H=https://…,S=…,P=…,D=…,G=…]` → `dist/<site>/`; check with `python serve.py --dist` |
+| Deployable folders | `python build.py --public` (the origins in `deploy/public_origins.json`) or `python build.py --origins H=https://…,S=…,P=…,D=…,G=…` → `dist/<site>/`; check with `python serve.py --dist` |
+| The browser checks on the deployed origins | `HC_PUBLIC=1 python e2e/sites_sec6.py` and `HC_PUBLIC=1 python e2e/runtime_sec6.py` (results in `docs/public/`) |
 | Conformance test on one URL | `python conformance/hc_test.py http://127.0.0.2:8702` (needs `pip install playwright` and `playwright install chromium`; `--browser msedge` for Edge) |
 | Conformance on all our origins | `python conformance/selftest.py` (results in `docs/conformance/`) |
 | The demo sites against the agentic web checks | `python e2e/sites_sec6.py [--shots]` |
@@ -104,7 +107,7 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 | `adopters/` | sites we did not write, adopted with one line (Apache-2.0 copies with NOTICE) |
 | `serve.py`, `build.py` | the local origins with their headers; deployable folders |
 
-To deploy, run `python build.py --origins …`: it makes one static folder per site (the card host gets `src/` as `lib/`, each demo site its copy of the runtime) and replaces the local origins. Serve `dist/host/` from a host that sends the headers in `_headers` (`frame-ancestors`, SPEC HC-17). `host/runtime/generated/agent-runner.bundle.js` (1.5 MB) is the challenge runtime's own prebuilt agent runner, copied unchanged; we do not build it.
+To deploy, run `python build.py --origins …`: it makes one static folder per site (the card host gets `src/` as `lib/`, each demo site its copy of the runtime) and replaces the local origins. Serve `dist/host/` from a host that sends the headers in `_headers` (`frame-ancestors`, SPEC HC-17); the demo folders carry their own `_headers` (CORS, and COOP for Quickfix Repair). Our deployment is five Cloudflare Pages projects, one per origin, each with its folder uploaded as it is. Note for scripts: Cloudflare Pages answers the default `Python-urllib` user agent with 403; send any named `User-Agent` (`hc_test.py` does). `host/runtime/generated/agent-runner.bundle.js` (1.5 MB) is the challenge runtime's own prebuilt agent runner, copied unchanged; we do not build it.
 
 ## License
 
