@@ -90,4 +90,7 @@ main.home #agent-app .assistant-panels { grid-template-columns: minmax(0, 1fr); 
 main.home #agent-app [data-ns-slot="agents"] { display: none; }
 main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 460px; }
 @media (max-width: 600px) { main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 420px; } }
+/* The runtime gives the chat a 480 px floor; inside the shorter slot above, Send and New chat
+   spilled over the AI model settings row below (#4341). Keep the chat inside its slot. */
+main.home #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
 main.home #agent-app .ns-hint, main.home #agent-app small, main.home #agent-app .ns-key-providers small { font-size: 12px; }
