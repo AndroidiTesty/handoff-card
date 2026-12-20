@@ -1,6 +1,7 @@
-PROSEL   https://handoff-quickfix.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 6, 'cors': True}
-PROSEL   https://handoff-second-opinion.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 3, 'cors': True}
-PROSEL   https://handoff-parts-desk.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 5, 'cors': True}
-PROSEL   https://handoff-guesthouse.pages.dev/ {'http': 200, 'manifest': True, 'agentu': 10, 'cors': True}
-H (karta, bez site; jen pro uplnost) {'http': 0, 'manifest': True, 'agentu': 0, 'cors': False}
-Stage One: 4/4 nasazenych webu s >=2 LLM agenty, manifest a CORS
+Stage One on the deployed sites (20 Dec 2026, deployment of #4279): each site serves its page, an agent-manifest.json, at least two LLM agents and CORS on its public files.
+PASSED   https://handoff-quickfix.pages.dev/       page 200, manifest yes, 6 agents, CORS yes
+PASSED   https://handoff-second-opinion.pages.dev/ page 200, manifest yes, 3 agents, CORS yes
+PASSED   https://handoff-parts-desk.pages.dev/     page 200, manifest yes, 5 agents, CORS yes
+PASSED   https://handoff-guesthouse.pages.dev/     page 200, manifest yes, 10 agents, CORS yes
+Stage One: 4/4 deployed sites with at least 2 LLM agents, a manifest and CORS.
+Not counted: https://handoff-card.pages.dev/ (the card host, not an agent site). The first run recorded it as http 0 by mistake; checked again with curl on 20 Dec 2026: page 200, agent-manifest.json 200 with Access-Control-Allow-Origin: *.

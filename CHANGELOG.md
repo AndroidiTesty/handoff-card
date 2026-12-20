@@ -2,6 +2,17 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.5 (first screen and small fixes, 20 December 2026)
+
+SPEC revision 0.1.5 (the further-hop check also ignores letter case and invisible characters); the data format does not change.
+
+- **Message box in the first screen:** on `/` at 1366×900 the chat's message box and Send now sit above the fold (they were about 140 px below it): the "More sites" line moved under the card and the assistant, the assistant's notes are shorter, and the chat box is 360 px high on wide screens (460 px when stacked, 420 px on a phone).
+- **One sentence about the model:** without a key `/` says once "Works without a key (a scripted demo answers); paste your own API key … and a real model answers", instead of three notes. The runtime's orange "MOCK LLM" badge is hidden on `/` only (the runtime is unchanged and `/assistant.html` keeps it); with the visitor's key the note goes and the badge says "live model (your key)".
+- **Further hops (D2):** a released row passed on in other letter case or with a zero-width space, soft hyphen or other invisible format character is refused too (`src/peer.js`, new unit test; a reworded row is still outside what code can see, SPEC §9).
+- **Guesthouse partners:** README says that the organiser's guesthouse names two partner sites on `localhost`, which do not run publicly; we keep the organiser's files unchanged.
+- Tidy-up: `docs/public/stage_one.txt` in English with the card host's real status, README pictures from the deployed origins, `test.cmd` needs Node on PATH (no fallback path), NOTICE explains the two GitHub organisation names.
+- Organiser's checker `--local-site --scripted-only`: Result PASS (P1, P3, P5, P6 PASS; P2 and P4 INFO; S2 WARN for http on this computer). hc_test H 21/21 and S 5/5, unit 89/89 (one new), walkthrough 31/31 Edge desktop and phone, sites 21/21.
+
 ## 1.4 (assistant on the card page, 20 December 2026)
 
 No change to the standard or to the data format. From the organiser's checker (`check_site.mjs` at agentic-web 588a6b1), which opens only `/` in a fresh browser and does not follow links: v1.3 failed P1 page.runs there.

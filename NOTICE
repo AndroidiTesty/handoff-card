@@ -9,7 +9,8 @@ Third-party code
 
 host/runtime/ is the browser runtime of the agentify-website skill in
 github.com/cognizant-ai-labs/agentic-web (commit 588a6b1, 19 Dec 2026), which is itself built
-on the nsdeploy browser runtime (github.com/cognizant-ai-lab/nsdeploy), both under the Apache
+on the nsdeploy browser runtime (github.com/cognizant-ai-lab/nsdeploy; the two GitHub
+organisations really are spelled differently, -labs and -lab), both under the Apache
 License 2.0, see host/runtime/LICENSE.txt and host/runtime/README.md. We took it from our
 earlier project Citation Notary (commit 750b485), where it is an unchanged copy.
 

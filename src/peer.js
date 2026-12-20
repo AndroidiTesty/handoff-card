@@ -17,8 +17,11 @@ const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 const MIN_ROW_MATCH = 6; // shorter row texts ("Yes") are not treated as a row leaving
 // Line breaks and white space the peer template (§5) or a forwarding peer may change.
 const WS = /[\s\u0085]+/gu;
-const flatten = s => String(s).replace(WS, " ").trim();
-/** What the further-hop check looks for: the whole row and each of its lines, white space folded. */
+// Invisible format characters (zero-width space and joiners, soft hyphen, BOM: Unicode Cf) a
+// forwarding peer may slip into a row so that it no longer matches word for word (D2).
+const CF = /\p{Cf}/gu;
+const flatten = s => String(s).replace(CF, "").replace(WS, " ").trim().toLowerCase();
+/** What the further-hop check looks for: the whole row and each of its lines, white space folded, letter case and invisible format characters ignored. */
 export function rowParts(text) {
   const parts = [flatten(text), ...String(text).split(/\r\n|[\r\n\u0085\u000B\u000C\u2028\u2029]/u).map(flatten)];
   return [...new Set(parts)].filter(p => p.length >= MIN_ROW_MATCH);
@@ -133,8 +136,8 @@ export class PeerHandoff {
 
   /**
    * A further hop made by a peer network gets no card rows (§4.2): if its request text
-   * carries any released row text verbatim (white space and line breaks aside; the whole row
-   * or one of its lines), the call is refused. Returns a refusal or "".
+   * carries any released row text verbatim (white space, line breaks, letter case and invisible
+   * format characters aside; the whole row or one of its lines), the call is refused. Returns a refusal or "".
    * This catches rows passed on word for word; a peer that rewords them is outside what
    * code can see (SPEC §9 "Leakage").
    */
@@ -143,7 +146,7 @@ export class PeerHandoff {
     // M1: the peer got a multi-line row with its continuation lines indented (§5), so compare
     // after folding every run of white space and line breaks, the whole row and each of its lines.
     const flat = flatten(t);
-    const hit = t.includes("[Handoff Card ") || flat.includes("[Handoff Card ")
+    const hit = t.includes("[Handoff Card ") || flat.includes("[handoff card ")
       || this.released.some(x => rowParts(x).some(p => flat.includes(p)));
     if (!hit) return "";
     this.ui.error?.("further_hop", `a partner tried to pass card lines on to ${url}; refused`);

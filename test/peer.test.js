@@ -127,7 +127,23 @@ test("M1 further hop: a multi-line row passed on as the peer got it (indented), 
   assert.match(h.checkFurtherHop({ url: "https://d.example", requestText: "neighbour Eva Novak, Cejl 55, Brno has a spare" }), /Skipped/);
   assert.match(h.checkFurtherHop({ url: "https://d.example", requestText: "restarted twice\r\n\tneighbour  Eva Novak,\u2028Cejl 55, Brno has a spare" }), /Skipped/);
   assert.equal(h.checkFurtherHop({ url: "https://d.example", requestText: "Is a spare screen in stock?" }), "");
-  assert.deepEqual(rowParts("restarted twice\n  neighbour Eva\u0085Yes"), ["restarted twice neighbour Eva Yes", "restarted twice", "neighbour Eva"]);
+  assert.deepEqual(rowParts("restarted twice\n  neighbour Eva\u0085Yes"), ["restarted twice neighbour eva yes", "restarted twice", "neighbour eva"]);
+});
+
+test("D2 further hop: a row passed on in other letter case or with invisible characters is refused", async () => {
+  // The third review's probe (hop3.mjs): v1.4 let both through.
+  const store = new MemoryStore();
+  let c = createCard({ id: "c_1", title: "t" });
+  c = await appendRow(c, { field: "tried", text: "neighbour Eva Novak, Cejl 55, Brno has a spare" });
+  await store.put(c);
+  const h = new PeerHandoff({ store, cardId: c.id, ui: { consentPeer: async v => ({ ids: v.rows.map(r => r.id) }), error: () => {} } });
+  const M = { networks: [{ name: "adv", handoff: { hc: "0.1", purpose: "Advice", wants: [{ field: "tried" }] } }] };
+  await h.beforePeerCall({ url: "https://p.example/adv", origin: "https://p.example", networkName: "adv", manifest: M });
+  const hop = requestText => h.checkFurtherHop({ url: "https://d.example", requestText });
+  assert.match(hop("NEIGHBOUR EVA NOVAK, CEJL 55, BRNO HAS A SPARE"), /Skipped/);
+  assert.match(hop("neighbour Eva No\u200Bvak, Cejl\u200D 55, Brno has a\u00AD spare\uFEFF"), /Skipped/);
+  assert.match(hop("[HANDOFF CARD 0.1] anything"), /Skipped/);
+  assert.equal(hop("Is a spare screen in stock in Brno?"), "");
 });
 
 test("peerDescriptor reads the per-network handoff metadata", () => {

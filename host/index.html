@@ -21,7 +21,6 @@
     <h2 id="intro-h">Explain your problem once. Each site gets only the lines you tick.</h2>
     <p>A Handoff Card is a small case file that stays in this browser. When a website or its AI agents ask for it, this card host opens its own window, shows the site's address, why it asks and the exact text of each line; code sends only what you tick, and the site's answer comes back here word for word with its address.</p>
     <p><strong>Try it in 60 seconds:</strong> 1. A demo case (Acme Phone 7) is already on the card below the first time you come; your own card is never replaced. 2. Ask the <a href="#assistant-h">case assistant</a> next to it, or open <a id="go-quickfix" href="http://127.0.0.2:8702/" target="_blank" rel="noopener">Quickfix Repair</a> and press <em>Use my Handoff Card</em>. 3. Tick the lines, share, and come back here to see what the site saw.</p>
-    <p class="hint">More sites: <a href="http://127.0.0.4:8704/" target="_blank" rel="noopener">Parts Desk</a> (asks only for the device) · <a href="http://127.0.0.3:8703/" target="_blank" rel="noopener">Second Opinion</a> (its agents, via the <a href="#assistant-h">case assistant</a>) · <a href="http://127.0.0.10:8710/" target="_blank" rel="noopener">Tidewhistle Guesthouse</a> (the challenge organiser's example site, with one line and one public file (10 lines) added). All made up; nothing leaves this browser except what you share.</p>
   </section>
 
   <div class="work">
@@ -49,9 +48,9 @@
   </section>
 
   <section class="panel assistant-home" aria-labelledby="assistant-h">
-    <h2 id="assistant-h">Case assistant <span class="badge" id="mode">scripted demo, no model</span></h2>
-    <p class="hint">It reads your card and can hand your case to another site's agents. Before anything leaves, you pick the card lines; code composes the text from those lines only, and the answer comes back to your card word for word.</p>
-    <p class="hint" id="key-note"><strong>No key:</strong> a scripted demo answers, no model runs. <strong>Your own model:</strong> paste your API key in <em>AI model settings</em> under the chat and press <em>Save and start</em>. The key stays in this browser and goes only to the model provider.</p>
+    <h2 id="assistant-h">Case assistant <span class="badge" id="mode" hidden>scripted demo, no model</span></h2>
+    <p class="hint">It reads your card and can hand your case to another site's agents: you pick the lines first, and the answer comes back to your card word for word.</p>
+    <p class="hint" id="key-note"><strong>Works without a key</strong> (a scripted demo answers); paste your own API key in <em>AI model settings</em> below the chat and a real model answers. The key stays in this browser and goes only to the model provider.</p>
     <p id="assistant-status" role="status">Connecting the assistant&hellip;</p>
     <div id="agent-app">
       <div data-ns-slot="header"></div>
@@ -63,6 +62,7 @@
     </div>
   </section>
   </div>
+  <p class="hint more-sites">More sites: <a href="http://127.0.0.4:8704/" target="_blank" rel="noopener">Parts Desk</a> (asks only for the device) · <a href="http://127.0.0.3:8703/" target="_blank" rel="noopener">Second Opinion</a> (its agents, via the <a href="#assistant-h">case assistant</a>) · <a href="http://127.0.0.10:8710/" target="_blank" rel="noopener">Tidewhistle Guesthouse</a> (the challenge organiser's example site, with one line and one public file (10 lines) added). All made up; nothing leaves this browser except what you share.</p>
 
   <section class="panel" aria-labelledby="saw-h">
     <h2 id="saw-h">What each site saw</h2>

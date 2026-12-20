@@ -94,3 +94,10 @@ main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 460px; }
    spilled over the AI model settings row below (#4341). Keep the chat inside its slot. */
 main.home #agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
 main.home #agent-app .ns-hint, main.home #agent-app small, main.home #agent-app .ns-key-providers small { font-size: 12px; }
+/* v1.5 (#4341): the message box in the first screen at 1366x900, and one sentence about the model.
+   The runtime's orange MOCK LLM badge repeats the key note above the chat, so it is hidden on / only
+   (still in the page, and a real or error badge still shows); /assistant.html keeps it. */
+main.home #agent-app .ns-llmbadge.mock { display: none; }
+main.home #assistant-status { margin: 6px 0 8px; }
+main.home .more-sites { margin: 0 2px 4px; }
+@media (min-width: 1100px) { main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 360px; } }

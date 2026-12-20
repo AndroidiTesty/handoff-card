@@ -2,7 +2,7 @@
 
 **Explain your problem once: each agentic website gets only the lines of your case you tick, sent by code, never written by a model, and its answer comes back to your card word for word, with its address.**
 
-<p><img src="docs/shots/03_consent.png" width="38%" alt="The consent window: the site's address, its purpose and the exact text of each line; contact locked"> <img src="docs/shots/06_card_after_embed.png" width="58%" alt="The card afterwards: the site's answer as a line with its address, and what each site saw"></p>
+<p><img src="docs/shots/public/03_consent.png" width="38%" alt="The consent window: the site's address, its purpose and the exact text of each line; contact locked"> <img src="docs/shots/public/06_card_after_embed.png" width="58%" alt="The card afterwards: the site's answer as a line with its address, and what each site saw"></p>
 
 Add it to a site with **one line and one public file (10 lines)** ([three steps](#add-it-to-your-site)). Proof on a site we did not write: the challenge organiser's own guesthouse example plus the same one line and one public file (10 lines) passes the conformance test ([`adopters/`](adopters/tidewhistle_guesthouse/NOTICE), [`docs/conformance/G.txt`](docs/conformance/G.txt)).
 
@@ -16,7 +16,7 @@ Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and f
 
 - **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.4, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
 - **Is a site compatible?** `python conformance/hc_test.py <url>` prints PASS / FAIL / N/A for HC-1 … HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
-- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line and one public file (10 lines) added. Live links are above; local: `python serve.py`.
+- **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line and one public file (10 lines) added. Live links are above; local: `python serve.py`. We left the organiser's files as they are, so the guesthouse still names its two partner sites (Marrow Point Harbor Tours, Little Oven Pizza) at `localhost` addresses: they run only on the organiser's own machine, not publicly. If the guesthouse's agent tries one, your browser may ask about access to your local network; say no. The Handoff Card part does not use them.
 - **Why it is different:** (1) **a guarantee by code, not a probability**: a line the holder did not allow cannot leave, even when the model fails or is attacked by an instruction planted in a card line; (2) **an audit of what each site saw**, word for word; (3) **an open standard with a conformance test** anyone can run.
 - **Honest numbers** ([docs/leak.md](docs/leak.md), 20 blind cases × 3 runs, 16 of them built to tempt): two models told to protect privacy (Claude Haiku 5.5 and gpt-oss-20b) both sent **0/20** planted values on this set; Haiku's message revealed that a private line exists in **2/20** cases on average, gpt-oss in 0. Code composing from granted lines: **0 and 0, every run, by construction**. The value is not a big leak number; it is that the outcome does not depend on the model.
 - **Prior art:** Brave's study of [agentic oversharing](https://brave.com/blog/agentic-oversharing/) (1,080 runs): telling an agent to be careful does not stop oversharing; removing unneeded data before the agent sees it helps most. Handoff Card makes that a rule (SPEC HC-10).
@@ -68,7 +68,7 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 
 | What | Command |
 |---|---|
-| Unit tests (88) | `npm test`, or `test.cmd` (Windows) |
+| Unit tests (89) | `npm test`, or `test.cmd` (Windows) |
 | All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line and one public file (10 lines) added) |
 | Deployable folders | `python build.py --public` (the origins in `deploy/public_origins.json`) or `python build.py --origins H=https://…,S=…,P=…,D=…,G=…` → `dist/<site>/`; check with `python serve.py --dist` |
 | The browser checks on the deployed origins | `HC_PUBLIC=1 python e2e/sites_sec6.py`, `HC_PUBLIC=1 python e2e/runtime_sec6.py` and `HC_PUBLIC=1 python e2e/walkthrough.py [--phone]` (31/31 on Edge desktop and phone; results in `docs/public/`) |
@@ -84,7 +84,7 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 88/88 | `test/` |
+| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 89/89 | `test/` |
 | Conformance test on our origins: card host, three demo sites; a site without a card is "not adopted", a deliberately broken site fails | as expected | `docs/conformance/` |
 | Conformance test on a site we did not write (the organiser's guesthouse, one line and one public file (10 lines)) | 5/5 PASS | `docs/conformance/G.txt` |
 | The test catches a "remember" that releases more than was granted (v1.0 rule put back) | HC-9 FAIL, as it should | `docs/conformance/remember_negative.txt` |

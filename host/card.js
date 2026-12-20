@@ -116,13 +116,15 @@ async function bootAssistant() {
     assistant = await startAssistant({
       cardId: card ? card.id : null,
       statusText: engine => engine.mockLLM
-        ? "Assistant ready, scripted demo. Try: “Ask the repair advice desk whether my phone is worth repairing.”"
+        ? "Try: “Ask the repair advice desk whether my phone is worth repairing.”"
         : "Assistant ready on your model. Try: “Ask the repair advice desk whether my phone is worth repairing.”",
     });
     assistant.setCard(card ? card.id : null);
     // The key field shows without a click, on a phone too (it sits in the runtime's settings).
     document.querySelector("#agent-app details.ns-settings")?.setAttribute("open", "");
-    if (!assistant.engine.mockLLM) document.querySelector("#key-note").hidden = true;
+    // One sentence about the model, not three (#4341): without a key the note says the demo works;
+    // with the visitor's key the note goes and the badge says a live model runs.
+    if (!assistant.engine.mockLLM) { document.querySelector("#key-note").hidden = true; document.querySelector("#mode").hidden = false; }
   } catch (e) {
     showError(`${e.code || "error"}: ${e.message}`);
     document.querySelector("#assistant-status").textContent = "The assistant could not load. Your card still works.";
