@@ -90,3 +90,4 @@ main.home #agent-app .assistant-panels { grid-template-columns: minmax(0, 1fr); 
 main.home #agent-app [data-ns-slot="agents"] { display: none; }
 main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 460px; }
 @media (max-width: 600px) { main.home #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 420px; } }
+main.home #agent-app .ns-hint, main.home #agent-app small, main.home #agent-app .ns-key-providers small { font-size: 12px; }
