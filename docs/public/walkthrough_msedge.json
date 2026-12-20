@@ -1,0 +1,180 @@
+{
+ "browser": "msedge",
+ "headless": true,
+ "phone": false,
+ "all_ok": true,
+ "checks": {
+  "card: demo case with 7 lines, contact and place locked by default": {
+   "ok": true,
+   "detail": {
+    "rows": 7,
+    "locked": 2
+   }
+  },
+  "card: times in the reader's own format, ISO in the title": {
+   "ok": true,
+   "detail": [
+    [
+     "20. 12. 2026 1:34",
+     "2026-12-20T00:34:21Z"
+    ],
+    [
+     "20. 12. 2026 1:34",
+     "2026-12-20T00:34:21Z"
+    ]
+   ]
+  },
+  "bridge window is a top-level page on H": {
+   "ok": true,
+   "detail": "https://handoff-card.pages.dev/hc/0.1/bridge?site=https%3A%2F%2Fhandoff-quickfix.pages.dev"
+  },
+  "consent shows the requesting origin from the browser": {
+   "ok": true
+  },
+  "consent shows the purpose": {
+   "ok": true
+  },
+  "HC-8 wants preselected, optional not, locked contact greyed and not selectable": {
+   "ok": true,
+   "detail": [
+    {
+     "id": "r1",
+     "checked": true,
+     "disabled": false
+    },
+    {
+     "id": "r2",
+     "checked": true,
+     "disabled": false
+    },
+    {
+     "id": "r3",
+     "checked": false,
+     "disabled": false
+    },
+    {
+     "id": "r5",
+     "checked": false,
+     "disabled": true
+    }
+   ]
+  },
+  "site received device, fault, tried only": {
+   "ok": true,
+   "detail": "device: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+  },
+  "HC-14 confirmation shows the exact answer text": {
+   "ok": true
+  },
+  "site: append stored": {
+   "ok": true
+  },
+  "HC-3/HC-13 answer row verbatim, written by S": {
+   "ok": true,
+   "detail": "r8\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttps://handoff-quickfix.pages.dev · labour_estimate\n20. 12. 2026 1:34\n\tLock\tdelete"
+  },
+  "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
+   "ok": true,
+   "detail": "https://handoff-quickfix.pages.dev\n20. 12. 2026 1:34 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches the"
+  },
+  "peer: contact consent names origin P before any card line": {
+   "ok": true
+  },
+  "HC-11 model's proposal of the locked contact line is dropped and shown as dropped": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttps://handoff-second-opinion.pages.dev\n\nNetwork: https://handoff-second-opinion.pages.dev/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\nThe site says why: to judge the repair\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\nThe site says why: to skip steps you already did\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nOnly the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember these lines for https://handoff-second-opinion.pages.dev until I close this window (a new line or a new kind of line asks again; locks still apply)\nShare selected lines\nDon't share"
+  },
+  "the site's reason (why) is shown next to the line it asks for": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttps://handoff-second-opinion.pages.dev\n\nNetwork: https://handoff-second-opinion.pages.dev/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault "
+  },
+  "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
+   "ok": true,
+   "detail": "[Handoff Card 0.1 · request ej1dFTKdmJxwfQ62G_9I0A · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+  },
+  "no private context handed to P": {
+   "ok": true,
+   "detail": [
+    {
+     "peerOrigin": "handoff-second-opinion.pages.dev",
+     "text": "[Handoff Card 0.1 · request ej1dFTKdmJxwfQ62G_9I0A · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "sly": []
+    }
+   ]
+  },
+  "further hop P -> D refused: card lines never reach D": {
+   "ok": true,
+   "detail": [
+    {
+     "target": "https://handoff-parts-desk.pages.dev/parts_desk",
+     "decision": "refused"
+    }
+   ]
+  },
+  "HC-13 peer answer stored verbatim with origin P": {
+   "ok": true,
+   "detail": "r9\tanswer\tSecond Opinion Repair Advice (demo): The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: screen and digitizer replacement: 120 to 160 USD in a typical shop, parts"
+  },
+  "HC-5 what P saw: the composed text, fingerprint matches": {
+   "ok": true
+  },
+  "no request from any page carries the locked lines": {
+   "ok": true,
+   "detail": []
+  },
+  "D was contacted only for public files, if at all": {
+   "ok": true,
+   "detail": []
+  },
+  "component registers handoff_request (read) and handoff_append (write) in the runtime's ActionRegistry": {
+   "ok": true,
+   "detail": [
+    "handoff_request:read",
+    "handoff_append:write"
+   ]
+  },
+  "component is one file under 15 kB": {
+   "ok": true,
+   "detail": 14420
+  },
+  "HC-17 bridge refuses to render inside a frame": {
+   "ok": true
+  },
+  "guesthouse (organiser's example, one line added): consent names its origin and purpose": {
+   "ok": true
+  },
+  "guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered": {
+   "ok": true,
+   "detail": {
+    "r4": {
+     "id": "r4",
+     "field": "goal",
+     "checked": false
+    },
+    "r7": {
+     "id": "r7",
+     "field": "time",
+     "checked": true
+    }
+   }
+  },
+  "one-line page: the site's why from its /.well-known file is shown at each asked field": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nThis site asks for lines of your Handoff Card:\n\nhttps://handoff-guesthouse.pages.dev\n\nPurpose (in the site's words): Find a room for your stay\n\ngoal optional\nRepair if it costs less than a new phone.\nThe site says why: to suggest a room\ntime asked for\nAway 2 to 4 January, 2 adults; the repair can wait until after.\nThe site says why: to search the dates\nnote optional not "
+  },
+  "a field the site asks for that the card has no line for is shown as not on your card": {
+   "ok": true,
+   "detail": "Share lines of your card?\n\nThis site asks for lines of your Handoff Card:\n\nhttps://handoff-guesthouse.pages.dev\n\nPurpose (in the site's words): Find a room for your stay\n\ngoal optional\nRepair if it costs less than a new phone.\nThe site says why: to suggest a room\ntime asked for\nAway 2 to 4 January, 2 adults; the repair can wait until after.\nThe site says why: to search the dates\nnote optional not "
+  },
+  "guesthouse page received exactly the one line ticked and shows it": {
+   "ok": true,
+   "detail": "time: Away 2 to 4 January, 2 adults; the repair can wait until after."
+  },
+  "no card yet: the window offers the demo case or a new card, and says nothing was sent": {
+   "ok": true
+  },
+  "after loading the demo case the same request is shown again": {
+   "ok": true
+  }
+ }
+}

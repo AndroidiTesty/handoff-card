@@ -71,7 +71,7 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 | Unit tests (88) | `npm test`, or `test.cmd` (Windows) |
 | All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, "load demo case"), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line and one public file (10 lines) added) |
 | Deployable folders | `python build.py --public` (the origins in `deploy/public_origins.json`) or `python build.py --origins H=https://…,S=…,P=…,D=…,G=…` → `dist/<site>/`; check with `python serve.py --dist` |
-| The browser checks on the deployed origins | `HC_PUBLIC=1 python e2e/sites_sec6.py` and `HC_PUBLIC=1 python e2e/runtime_sec6.py` (results in `docs/public/`) |
+| The browser checks on the deployed origins | `HC_PUBLIC=1 python e2e/sites_sec6.py`, `HC_PUBLIC=1 python e2e/runtime_sec6.py` and `HC_PUBLIC=1 python e2e/walkthrough.py [--phone]` (31/31 on Edge desktop and phone; results in `docs/public/`) |
 | Conformance test on one URL | `python conformance/hc_test.py http://127.0.0.2:8702` (needs `pip install playwright` and `playwright install chromium`; `--browser msedge` for Edge) |
 | Conformance on all our origins | `python conformance/selftest.py` (results in `docs/conformance/`) |
 | The demo sites against the agentic web checks | `python e2e/sites_sec6.py [--shots]` |
