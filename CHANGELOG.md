@@ -2,6 +2,15 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.4 (assistant on the card page, 20 December 2026)
+
+No change to the standard or to the data format. From the organiser's checker (`check_site.mjs` at agentic-web 588a6b1), which opens only `/` in a fresh browser and does not follow links: v1.3 failed P1 page.runs there.
+
+- **Case assistant on `/`**, next to the card (below it on a phone): the same runtime and hand-off dialogs as `/assistant.html` (now both use `host/assistant-boot.js`); no iframe, so `refuseFramed()` (HC-17) stays on every page. `/assistant.html` still works on its own.
+- **Demo case on the first visit:** a browser with no card gets the demo case (Acme Phone 7) once; a card that is there is never replaced, and after "Delete this card" the page stays empty until the holder chooses.
+- **Key field in view:** the runtime's AI model settings (`#ns-key`, `#ns-apply`) are open on `/`, with a line saying a scripted demo answers without a key and where the key goes.
+- The e2e scripts accept the demo case already loaded. Organiser's checker `--local-site --scripted-only`: Result PASS (P1, P3, P5, P6 PASS; P2 and P4 INFO; S2 WARN for http on this computer). hc_test H 21/21 and S 5/5, unit 88/88, walkthrough 31/31 Edge desktop and phone, sites 21/21, as on v1.3.
+
 ## 1.3 (phone card, links back, notes for agents, 20 December 2026)
 
 No change to the standard or to the data format.

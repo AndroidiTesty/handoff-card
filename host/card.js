@@ -1,10 +1,12 @@
 // Card page of the card host: rows, locks (only here, HC-4), add, delete, export/import
-// (HC-20) and "what each site saw" (HC-5).
+// (HC-20), "what each site saw" (HC-5) and, since v1.4, the case assistant next to the card.
+// A browser with no card gets the demo case once (never over a card that is there).
 import { appendRow, deleteRow, setLock, createCard, LOCK_BY_DEFAULT } from "/lib/card.js";
 import { exportCard, importCard } from "/lib/exchange.js";
 import { whatEachSiteSaw, looksLikeContact } from "/lib/consent.js";
 import { demoCard } from "/lib/demo.js";
 import { store, activeCardId, setActiveCard, notifyChanged, onChanged, el, issuerLabel, renderSaw, refuseFramed, when } from "/ui.js";
+import { startAssistant } from "/assistant-boot.js";
 
 refuseFramed();
 const $ = s => document.querySelector(s);
@@ -13,10 +15,27 @@ const showError = msg => { errors.textContent = msg; };
 $("#host-origin").textContent = location.origin;
 
 let card = null;
+let assistant = null;
 
-async function load() {
-  const id = await activeCardId();
+// The demo case is loaded by itself only the first time this browser opens the card page with
+// no card at all; after "Delete this card" the page stays empty until the holder chooses.
+const DEMO_FLAG = "hc.demo-offered";
+const demoOffered = () => { try { return localStorage.getItem(DEMO_FLAG) === "1"; } catch { return true; } };
+const markDemoOffered = () => { try { localStorage.setItem(DEMO_FLAG, "1"); } catch {} };
+
+// One load at a time: the first visit's demo case must not race a second load (focus, change).
+let loading = Promise.resolve();
+function load() { loading = loading.then(loadOnce, loadOnce); return loading; }
+
+async function loadOnce() {
+  let id = await activeCardId();
+  if (!id && !demoOffered()) {
+    markDemoOffered();
+    if (!(await store.list()).length) { const demo = await demoCard(); await store.put(demo); setActiveCard(demo.id); notifyChanged(); id = demo.id; }
+  }
+  if (id) markDemoOffered();
   card = id ? await store.get(id) : null;
+  assistant?.setCard(card ? card.id : null);
   render();
 }
 
@@ -90,4 +109,23 @@ $("#reset").addEventListener("click", () => act(async () => {
 
 onChanged(load);
 window.addEventListener("focus", load);
-load().catch(e => showError(e.message));
+load().catch(e => showError(e.message)).then(bootAssistant);
+
+async function bootAssistant() {
+  try {
+    assistant = await startAssistant({
+      cardId: card ? card.id : null,
+      statusText: engine => engine.mockLLM
+        ? "Assistant ready, scripted demo. Try: “Ask the repair advice desk whether my phone is worth repairing.”"
+        : "Assistant ready on your model. Try: “Ask the repair advice desk whether my phone is worth repairing.”",
+    });
+    assistant.setCard(card ? card.id : null);
+    // The key field shows without a click, on a phone too (it sits in the runtime's settings).
+    document.querySelector("#agent-app details.ns-settings")?.setAttribute("open", "");
+    if (!assistant.engine.mockLLM) document.querySelector("#key-note").hidden = true;
+  } catch (e) {
+    showError(`${e.code || "error"}: ${e.message}`);
+    document.querySelector("#assistant-status").textContent = "The assistant could not load. Your card still works.";
+    console.error(e);
+  }
+}

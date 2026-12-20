@@ -104,7 +104,9 @@ def main():
             card = ctx.new_page()
             card.on("dialog", lambda d: d.accept())
             card.goto(H + "/")
-            card.click("#load-demo")
+            card.wait_for_selector("#rows tbody tr, #load-demo:visible")  # v1.4: a first visit gets the demo case by itself
+            if card.is_visible("#load-demo"):
+                card.click("#load-demo")
             card.wait_for_selector("#rows tbody tr")
 
             # ---- S: front desk -> card lines -> scheduler -> book (confirm) -> read back -> append
