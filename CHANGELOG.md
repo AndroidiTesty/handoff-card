@@ -12,6 +12,7 @@ SPEC revision 0.1.5 (the further-hop check also ignores letter case and invisibl
 - **Guesthouse partners:** README says that the organiser's guesthouse names two partner sites on `localhost`, which do not run publicly; we keep the organiser's files unchanged.
 - Tidy-up: `docs/public/stage_one.txt` in English with the card host's real status, README pictures from the deployed origins, `test.cmd` needs Node on PATH (no fallback path), NOTICE explains the two GitHub organisation names.
 - Organiser's checker `--local-site --scripted-only`: Result PASS (P1, P3, P5, P6 PASS; P2 and P4 INFO; S2 WARN for http on this computer). hc_test H 21/21 and S 5/5, unit 89/89 (one new), walkthrough 31/31 Edge desktop and phone, sites 21/21.
+- Deployed on the five public origins (Cloudflare Pages) and checked there: hc_test "Handoff Card 0.1: yes" on all five, walkthrough 31/31 on Edge desktop and phone against the deployed origins (`docs/public/`, pictures in `docs/shots/public/`).
 
 ## 1.4 (assistant on the card page, 20 December 2026)
 
