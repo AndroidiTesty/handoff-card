@@ -1,5 +1,5 @@
-  � card host checks done
-  � runtime checks done
+  · card host checks done
+  · runtime checks done
 Handoff Card 0.1 conformance test · https://handoff-card.pages.dev
 roles: card host, runtime · browser chromium 153.0.8010.12 with REAL flags (popup blocking and storage partitioning on)
 HC-1   PASS Row has all required members — every row has id, field, text, issuer, issued, lock, sha256

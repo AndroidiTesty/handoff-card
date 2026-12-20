@@ -11,6 +11,7 @@ No change to the standard or to the data format. From the organiser's checker (`
 - **Key field in view:** the runtime's AI model settings (`#ns-key`, `#ns-apply`) are open on `/`, with a line saying a scripted demo answers without a key and where the key goes.
 - **Chat stays in its box:** on `/` the chat no longer runs past its slot, so Send and New chat do not cover the AI model settings row (on a phone the buttons wrap to a second line).
 - The e2e scripts accept the demo case already loaded. Organiser's checker `--local-site --scripted-only`: Result PASS (P1, P3, P5, P6 PASS; P2 and P4 INFO; S2 WARN for http on this computer). hc_test H 21/21 and S 5/5, unit 88/88, walkthrough 31/31 Edge desktop and phone, sites 21/21, as on v1.3.
+- Deployed on the five public origins (Cloudflare Pages) and checked there: hc_test "Handoff Card 0.1: yes" on all five, walkthrough 31/31 on Edge desktop and phone against the deployed origins (`docs/public/`).
 
 ## 1.3 (phone card, links back, notes for agents, 20 December 2026)
 
