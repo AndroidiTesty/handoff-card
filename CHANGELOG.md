@@ -2,6 +2,16 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.3 (phone card, links back, notes for agents, 20 December 2026)
+
+No change to the standard or to the data format.
+
+- **Card on a phone:** below 600 px each line of the card is a block (id, field, lock and delete on top, the text across the full width, who wrote it below); before, the text column was two to four letters wide.
+- **Wording:** a site adopts Handoff Card with one line and one public file (10 lines), the same everywhere (README, card host, index page).
+- **Links back:** each demo site links to the card host and to this repository.
+- **`/llms.txt` and `/agents.md`** on the card host: what it is, how to try it, where the SPEC and `hc_test.py` are (served as `text/plain` and `text/markdown`).
+- **Walkthrough** accepts the bridge window at `/hc/0.1/bridge` (Cloudflare Pages drops `.html`), so it passes on the deployed origins too.
+
 ## 1.2.1 (deployment, 20 December 2026)
 
 No change to the standard or to the code of the card host and the sites. Deployed on five origins (Cloudflare Pages), checked there.

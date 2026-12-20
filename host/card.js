@@ -43,11 +43,11 @@ function render() {
     const del = el("button", { class: "small", "data-del": r.id, disabled: !!r.deleted,
       onclick: () => act(async () => { if (confirm(`Delete line ${r.id}? Its text is removed; its fingerprint stays.`)) await save(await deleteRow(card, r.id)); }) }, "delete");
     return el("tr", { class: [r.lock ? "locked" : "", r.deleted ? "deleted" : ""].join(" "), "data-row": r.id },
-      el("td", { class: "mono" }, r.id),
-      el("td", { class: "mono" }, r.field),
+      el("td", { class: "mono id" }, r.id),
+      el("td", { class: "mono field" }, r.field),
       el("td", { class: "text", text: r.deleted ? "(deleted)" : r.text + (r.truncated ? " [cut at 4096 bytes]" : "") }),
       el("td", { class: "from" }, issuerLabel(r), el("div", { class: "hint when", title: r.issued }, when(r.issued))),
-      el("td", {}, lock), el("td", {}, del));
+      el("td", { class: "lockc" }, lock), el("td", { class: "delc" }, del));
   }));
   whatEachSiteSaw(card).then(saw => renderSaw($("#saw"), saw, card));
 }

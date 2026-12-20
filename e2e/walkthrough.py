@@ -78,7 +78,7 @@ def main():
                 site.click(".handoff-card button")
             bridge = pop_info.value
             bridge.wait_for_selector("#hc-share")
-            check("bridge window is a top-level page on H", bridge.url.startswith(H + "/hc/0.1/bridge.html?site="), bridge.url)
+            check("bridge window is a top-level page on H", (bridge.url.startswith(H + "/hc/0.1/bridge.html?site=") or bridge.url.startswith(H + "/hc/0.1/bridge?site=")), bridge.url)
             check("consent shows the requesting origin from the browser", bridge.inner_text("#hc-origin") == S)
             check("consent shows the purpose", "Estimate labour cost" in bridge.inner_text("#hc-purpose"))
             boxes = bridge.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")

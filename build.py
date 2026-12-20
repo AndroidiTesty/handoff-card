@@ -9,7 +9,7 @@
   dist/quickfix/        Quickfix Repair (demo/servis)      + the runtime it loads (host/runtime, host/assistant.css)
   dist/second-opinion/  Second Opinion (demo/poradna)      + runtime
   dist/parts-desk/      Parts Desk (demo/dily)             + runtime
-  dist/guesthouse/      the organiser's guesthouse example + our one line (adopters/tidewhistle_guesthouse)
+  dist/guesthouse/      the organiser's guesthouse example + our one line and one public file (10 lines) (adopters/tidewhistle_guesthouse)
 
 Every local origin (http://127.0.0.x:87xx) in the text files is replaced by the public origin you
 give, so links, card host suggestions and network URLs point to the deployed sites. Upload each

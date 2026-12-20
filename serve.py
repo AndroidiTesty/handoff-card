@@ -47,7 +47,8 @@ if PUBLIC:
 
 class Handler(SimpleHTTPRequestHandler):
     site = "H"
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json"}
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
+                      ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8"}
 
     def translate_path(self, path):
         if DIST_MODE:  # a built folder carries everything itself (build.py)

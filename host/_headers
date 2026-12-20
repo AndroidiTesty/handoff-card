@@ -8,3 +8,9 @@
   Access-Control-Allow-Origin: *
 /hc/0.1/handoff.js
   Access-Control-Allow-Origin: *
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+/agents.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *

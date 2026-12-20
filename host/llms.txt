@@ -1,0 +1,23 @@
+# Handoff Card
+
+> An open standard (draft 0.1) for agentic websites: a person explains their problem once on a "card", and each website or its AI agents get only the lines the person ticks. Code sends the ticked lines word for word (a model may only propose line ids, its words never leave), and the site's answer comes back to the card word for word, with the site's address. The card shows what each site saw, checked against a hash.
+
+This origin (https://handoff-card.pages.dev) is the reference card host: a static site, the card stays in the visitor's browser.
+
+## Try it (no install, about 60 seconds)
+- Card host: https://handoff-card.pages.dev/ : press "Load the demo case".
+- Open https://handoff-quickfix.pages.dev/ , press "Use my Handoff Card", tick lines in the consent window, share; then come back to the card and read "What each site saw".
+- More sites: https://handoff-parts-desk.pages.dev/ (asks only for the device), https://handoff-second-opinion.pages.dev/ (peer binding: the card host runs its agents), https://handoff-guesthouse.pages.dev/ (the challenge organiser's guesthouse example, which we did not write, with one line and one public file (10 lines) added).
+
+## Read
+- Specification: https://github.com/AndroidiTesty/handoff-card/blob/main/SPEC.md (21 requirements, 6 core; core idea in section 5, HC-10 and HC-11; conformance list in section 10)
+- Repository (Apache-2.0): https://github.com/AndroidiTesty/handoff-card
+- Notes for agents: https://handoff-card.pages.dev/agents.md
+
+## Test any site
+- `pip install playwright`, `playwright install chromium`, then `python conformance/hc_test.py <url>` from the repository: PASS / FAIL / N/A for HC-1 to HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
+- Results on our five public origins: https://github.com/AndroidiTesty/handoff-card/tree/main/docs/public
+
+## Adopt (one line and one public file)
+- The line: `<script src="https://handoff-card.pages.dev/hc/0.1/handoff.js" data-purpose="..." data-wants="device,fault" async></script>`
+- The file: `/.well-known/handoff-card.json` with the purpose and fields (see the README, "Add it to your site").

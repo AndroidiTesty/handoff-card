@@ -28,6 +28,19 @@ table.rows td.text { white-space: pre-wrap; word-break: break-word; }
 table.rows tr.locked td.text { color: var(--lock); }
 table.rows tr.deleted td { color: var(--muted); font-style: italic; }
 td.from { font-size: 12px; }
+/* Phone: each line of the card is a small block (id, field, lock and delete on top, the text across the full width, who wrote it below) */
+@media (max-width: 600px) {
+  table.rows, table.rows tbody { display: block; width: 100%; }
+  table.rows thead { display: none; }
+  table.rows tr { display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: "id field lock del" "text text text text" "from from from from";
+    gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  table.rows td { display: block; padding: 0; border-top: 0; min-width: 0; }
+  table.rows td.id { grid-area: id; } table.rows td.field { grid-area: field; font-weight: 600; }
+  table.rows td.lockc { grid-area: lock; } table.rows td.delc { grid-area: del; }
+  table.rows td.text { grid-area: text; font-size: 15px; word-break: normal; overflow-wrap: anywhere; }
+  table.rows td.from { grid-area: from; color: var(--muted); }
+  table.rows td.from .when { display: inline; margin-left: 6px; }
+}
 .mono { font-family: var(--mono); font-size: 12px; }
 button { font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
