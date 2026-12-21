@@ -210,11 +210,14 @@ if __name__ == "__main__":
                 hf = []
                 for name, launch in (("chromium real", REAL), ("msedge real", {"channel": "msedge", **REAL})):
                     b = pw.chromium.launch(headless=False, **launch)
-                    c = b.new_context()
-                    hf.append({"browser": name, "version": b.version,
-                               "no_gesture_open": roundtrip(c, gesture=False),
-                               "gesture_roundtrip": roundtrip(c)})
-                    b.close()
+                    try:  # #4437: viditelný prohlížeč zavřít čistě i po chybě, jinak zůstanou duchové v Alt+Tab
+                        c = b.new_context()
+                        hf.append({"browser": name, "version": b.version,
+                                   "no_gesture_open": roundtrip(c, gesture=False),
+                                   "gesture_roundtrip": roundtrip(c)})
+                        c.close()
+                    finally:
+                        b.close()
                 res["headful"] = hf
         print(json.dumps(res, indent=1, ensure_ascii=False))
     finally:
