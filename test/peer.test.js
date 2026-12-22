@@ -146,6 +146,23 @@ test("D2 further hop: a row passed on in other letter case or with invisible cha
   assert.equal(hop("Is a spare screen in stock in Brno?"), "");
 });
 
+test("D2 further hop: a row passed on with zero-width characters in place of the spaces is refused", async () => {
+  // Jeníček #4341 k1: v1.5 removed the invisible characters, so "Eva\u200BNovak" became "evanovak" and slipped past.
+  const store = new MemoryStore();
+  let c = createCard({ id: "c_1", title: "t" });
+  c = await appendRow(c, { field: "tried", text: "neighbour Eva Novak, Cejl 55, Brno has a spare" });
+  await store.put(c);
+  const h = new PeerHandoff({ store, cardId: c.id, ui: { consentPeer: async v => ({ ids: v.rows.map(r => r.id) }), error: () => {} } });
+  const M = { networks: [{ name: "adv", handoff: { hc: "0.1", purpose: "Advice", wants: [{ field: "tried" }] } }] };
+  await h.beforePeerCall({ url: "https://p.example/adv", origin: "https://p.example", networkName: "adv", manifest: M });
+  const hop = requestText => h.checkFurtherHop({ url: "https://d.example", requestText });
+  assert.match(hop("neighbour\u200BEva\u200BNovak,\u200BCejl\u200B55,\u200BBrno\u200Bhas\u200Ba\u200Bspare"), /Skipped/);
+  assert.match(hop("Please: neighbour\u2060Eva\uFEFFNovak,\u200CCejl\u200D55, Brno\u00ADhas a\u200Bspare"), /Skipped/);
+  assert.match(hop("neighbourEvaNovak,Cejl55,Brnohasaspare"), /Skipped/);
+  assert.equal(hop("Is a spare screen in stock in Brno?"), "");
+  assert.equal(hop("Is\u200Ba\u200Bspare\u200Bscreen\u200Bin\u200Bstock?"), "");
+});
+
 test("peerDescriptor reads the per-network handoff metadata", () => {
   assert.equal(peerDescriptor(MANIFEST, "repair_advice").purpose, "Advise whether a repair is worth it");
   assert.equal(peerDescriptor(MANIFEST, "other"), null);

@@ -21,6 +21,9 @@ const WS = /[\s\u0085]+/gu;
 // forwarding peer may slip into a row so that it no longer matches word for word (D2).
 const CF = /\p{Cf}/gu;
 const flatten = s => String(s).replace(CF, "").replace(WS, " ").trim().toLowerCase();
+// The same with no spaces at all: a peer that puts zero-width characters in place of the spaces
+// ("Eva\u200BNovak") would otherwise slip past, because removing them glues the words (D2, #4362).
+const tight = s => s.replace(/ /g, "");
 /** What the further-hop check looks for: the whole row and each of its lines, white space folded, letter case and invisible format characters ignored. */
 export function rowParts(text) {
   const parts = [flatten(text), ...String(text).split(/\r\n|[\r\n\u0085\u000B\u000C\u2028\u2029]/u).map(flatten)];
@@ -137,7 +140,8 @@ export class PeerHandoff {
   /**
    * A further hop made by a peer network gets no card rows (§4.2): if its request text
    * carries any released row text verbatim (white space, line breaks, letter case and invisible
-   * format characters aside; the whole row or one of its lines), the call is refused. Returns a refusal or "".
+   * format characters aside, also when invisible characters stand in place of the spaces; the
+   * whole row or one of its lines), the call is refused. Returns a refusal or "".
    * This catches rows passed on word for word; a peer that rewords them is outside what
    * code can see (SPEC §9 "Leakage").
    */
@@ -146,8 +150,9 @@ export class PeerHandoff {
     // M1: the peer got a multi-line row with its continuation lines indented (§5), so compare
     // after folding every run of white space and line breaks, the whole row and each of its lines.
     const flat = flatten(t);
+    const flatTight = tight(flat);
     const hit = t.includes("[Handoff Card ") || flat.includes("[handoff card ")
-      || this.released.some(x => rowParts(x).some(p => flat.includes(p)));
+      || this.released.some(x => rowParts(x).some(p => flat.includes(p) || flatTight.includes(tight(p))));
     if (!hit) return "";
     this.ui.error?.("further_hop", `a partner tried to pass card lines on to ${url}; refused`);
     return `Skipped ${url}: Handoff Card lines cannot go to a further network without the holder's own grant. Continue without it and do not retry.`;
