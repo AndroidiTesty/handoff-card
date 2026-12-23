@@ -84,6 +84,10 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the default 5 refuses connections when a browser loads many modules at once
+
+
 def start(keys):
     servers = []
     if PUBLIC:
@@ -91,7 +95,7 @@ def start(keys):
     for k in keys:
         host, port, root = SITES[k]
         h = type(f"Handler{k}", (Handler,), {"site": k})
-        srv = ThreadingHTTPServer((host, port), partial(h, directory=str(root)))
+        srv = Server((host, port), partial(h, directory=str(root)))
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         servers.append(srv)
     return servers
