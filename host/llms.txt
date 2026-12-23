@@ -5,7 +5,7 @@
 This origin (https://handoff-card.pages.dev) is the reference card host: a static site, the card stays in the visitor's browser.
 
 ## Try it (no install, about 60 seconds)
-- Card host: https://handoff-card.pages.dev/ : press "Load the demo case".
+- Card host: https://handoff-card.pages.dev/ : on a first visit a demo case (Acme Phone 7) is already on the card.
 - Open https://handoff-quickfix.pages.dev/ , press "Use my Handoff Card", tick lines in the consent window, share; then come back to the card and read "What each site saw".
 - More sites: https://handoff-parts-desk.pages.dev/ (asks only for the device), https://handoff-second-opinion.pages.dev/ (peer binding: the card host runs its agents), https://handoff-guesthouse.pages.dev/ (the challenge organiser's guesthouse example, which we did not write, with one line and one public file (10 lines) added).
 

@@ -2,6 +2,15 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## After 1.5 (on main, no new tag)
+
+No change to the data format or to the requirements; SPEC revision stays 0.1.5.
+
+- **Further hops:** a released row passed on with invisible characters in place of its spaces is refused too (`src/peer.js`, new unit test; unit 90/90).
+- **Try to break it:** two steps in README that a reader can repeat on the live sites, with what they should see.
+- **Demo case:** README, `/llms.txt` and `/agents.md` no longer send a first visitor to a button that is not shown; since 1.4 the demo case is already on the card.
+- **SPEC §3.1** says that the card's `title` is not covered by any hash. README names SPEC revision 0.1.5.
+
 ## 1.5 (first screen and small fixes, 20 December 2026)
 
 SPEC revision 0.1.5 (the further-hop check also ignores letter case and invisible characters); the data format does not change.

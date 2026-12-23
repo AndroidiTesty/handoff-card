@@ -8,7 +8,7 @@
 - "What each site saw" on the card is rebuilt from the lines and checked against `sent_sha256`.
 
 **How to try it.**
-1. https://handoff-card.pages.dev/ : "Load the demo case".
+1. https://handoff-card.pages.dev/ : on a first visit a demo case (Acme Phone 7) is already on the card.
 2. https://handoff-quickfix.pages.dev/ : "Use my Handoff Card", tick, share.
 3. Back on the card: "What each site saw".
 
