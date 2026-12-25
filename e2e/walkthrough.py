@@ -69,6 +69,7 @@ def main():
             check("card: demo case with 7 lines, contact and place locked by default", n_rows == 7 and locked == 2, {"rows": n_rows, "locked": locked})
             check("card: times in the reader's own format, ISO in the title",
                   bool(times) and all(t and iso.endswith("Z") and t != iso for t, iso in times), times[:2])
+            card.wait_for_selector("#ns-input")  # the assistant next to the card is up, so the picture shows it
             shot(card, f"01_card{sfx}.png")
 
             # 2. Embed binding: site S asks, holder picks lines in the card host window
@@ -113,6 +114,7 @@ def main():
             saw = card.inner_text("#saw")
             check("HC-5 what S saw: exact text, fingerprint matches, no locked line",
                   S in saw and "Acme Phone 7" in saw and "matches the fingerprint" in saw and CONTACT not in saw, saw[:400])
+            card.wait_for_selector("#ns-input")  # the assistant next to the card is up, so the picture shows it
             shot(card, f"06_card_after_embed{sfx}.png")
 
             # 4. Peer binding: the case assistant hands the case to the advice desk P
@@ -161,6 +163,7 @@ def main():
             check("HC-13 peer answer stored verbatim with origin P", peer_answer.strip()[:60] in last and P in last, last[:300])
             saw = card.eval_on_selector("#saw", "e => e.textContent")  # the exact text sits behind "Exact text that left the card"
             check("HC-5 what P saw: the composed text, fingerprint matches", P in saw and req_text.splitlines()[0] in saw, None)
+            card.wait_for_selector("#ns-input")  # the assistant next to the card is up, so the picture shows it
             shot(card, f"11_card_after_peer{sfx}.png")
 
             # 5. What left the browser: nothing with the contact line, to any origin
