@@ -59,11 +59,11 @@
   },
   "S: booked, then read the booking back (read_booking summary is the answer)": {
    "ok": true,
-   "detail": "Quickfix Repair booking QF-JT1Y90: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately. I offered to save this booking to your Handoff Card (your card says: stored)."
+   "detail": "Quickfix Repair booking QF-2UVN9I: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately. I offered to save this booking to your Handoff Card (your card says: stored)."
   },
   "S: answer offered to the card is the read-back booking, word for word": {
    "ok": true,
-   "detail": "Quickfix Repair booking QF-JT1Y90: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately."
+   "detail": "Quickfix Repair booking QF-2UVN9I: Screen and digitizer replacement for Acme Phone 7, Monday 10:00, labour 89 USD, about 45 minutes. Parts are quoted separately."
   },
   "S: holder switched to card host H2; the window opened on H2, which has no card, offered one; declined, nothing was shared": {
    "ok": true,
@@ -109,7 +109,7 @@
   },
   "P: after consent, D's network was loaded from its own origin and run in this browser": {
    "ok": true,
-   "detail": "🔗 Contact Parts desk on your behalf?\n127.0.0.4:8704 · est. ~198 tokens (~$0.00 (mock))\n“My phone's touch screen stopped responding after a restart and safe mode. Is a repair worth it?”\nAllow\nAlways al"
+   "detail": "🔗 Contact Parts desk on your behalf?\n127.0.0.4:8704 · est. ~170 tokens (~$0.00 (mock))\n“Do you have screens for phones in stock?”\nAllow\nAlways allow\nDecline"
   },
   "P -> D: only GET requests to D (public files and its action bridge), nothing posted": {
    "ok": true

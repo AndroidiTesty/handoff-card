@@ -118,6 +118,8 @@ def main():
                 s.click(".handoff-card button")
             br = pi.value
             br.wait_for_selector("#hc-share")
+            for r in ("r1", "r2"):  # nothing is ticked in advance (SPEC 0.1.6)
+                br.check(f"input[data-row={r}]")
             br.click("#hc-share")
             s.wait_for_selector("dialog[open] pre", timeout=20000)
             conf = s.inner_text("dialog[open] pre")
@@ -178,6 +180,7 @@ def main():
             br.wait_for_selector("#hc-share")
             offered = br.eval_on_selector_all("input[data-row]", "els => els.map(e => e.dataset.row)")
             check("D: the card offers only the device line (D asks for one field)", offered == ["r1"], offered)
+            br.check("input[data-row=r1]")
             br.click("#hc-share")
             br.wait_for_selector("#hc-add", timeout=20000)
             br.click("#hc-add")

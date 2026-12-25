@@ -31,16 +31,16 @@ export async function startAssistant({ cardId, statusText }) {
         open();
         const r = await renderConsent(box, view, info);
         box.replaceChildren(el("p", { id: "hc-progress" }, r ? `Sending the lines you chose to ${info.origin}…` : "Nothing was shared."));
-        notifyChanged();
         if (!r) setTimeout(close, 600);
         return r;
       },
       confirmAnswer: async info => {
         open();
         const r = await renderConfirm(box, info);
-        close(); notifyChanged();
+        close();
         return r;
       },
+      changed: notifyChanged, // after the card is stored, so whoever reads it sees the new line or log entry
       error: showError,
     },
   });
@@ -53,7 +53,10 @@ export async function startAssistant({ cardId, statusText }) {
   // Contact consent for a hand-off opens the Handoff dialog; other consents (a partner's
   // own further hop, MCP) keep the runtime's card ([AW] per-hop consent).
   engine.onConsent = async info => {
-    if (!info.handoff) return runtimeConsent(info);
+    if (!info.handoff) {
+      close(); // that card is in the chat; the open hand-off window would cover it
+      return runtimeConsent(info);
+    }
     open();
     const decision = await new Promise(resolve => {
       const allow = el("button", { class: "primary", id: "hc-contact-allow", onclick: () => resolve("allow") }, "Continue");

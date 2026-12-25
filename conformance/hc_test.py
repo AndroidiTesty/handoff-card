@@ -48,7 +48,7 @@ TITLES = {
     1: "Row has all required members", 2: "sha256 correct; append-only; deletion keeps hash; prev chain",
     3: "Site provenance from browser/runtime, not payload", 4: "Locked rows never leave; lock changes only in card UI",
     5: "Disclosure log and \"what each site saw\"", 6: "Request has purpose; shown with origin before release",
-    7: "No field enumeration; decline and none look the same", 8: "Per-row consent with exact text; locked not selectable",
+    7: "No field enumeration; decline and none look the same", 8: "Per-row consent with exact text; nothing preselected; locked not selectable",
     9: "Grant is per request and destination", 10: "Outgoing request assembled by code from granted rows only",
     11: "Model proposes ids only; its words never leave", 12: "handoff private-context field only granted rows",
     13: "Answer stored verbatim, capped, not rewritten", 14: "Holder confirms site rows; sites cannot edit rows",
@@ -293,6 +293,12 @@ def has(page, sel, timeout=6000):
         return False
 
 
+def tick(page, *ids):
+    """The holder ticks the named rows, or without names every row that can be ticked (nothing is ticked in advance, HC-8)."""
+    page.evaluate("""ids => { for (const c of document.querySelectorAll('input[data-row]'))
+        if (!c.disabled && !c.checked && (!ids.length || ids.includes(c.dataset.row))) c.click(); }""", list(ids))
+
+
 def new_id():
     import base64, os
     return base64.urlsafe_b64encode(os.urandom(16)).decode().rstrip("=")
@@ -413,12 +419,12 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     res.add(3, shown_origin == T, "dialog names event.origin, not the origin claimed in the message")
     boxes = {x["id"]: x for x in br.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")}
     dialog_txt = text_of(br, "body")
-    ok8 = (boxes.get("r1", {}).get("checked") and boxes.get("r2", {}).get("checked") and boxes.get("r3") and not boxes["r3"]["checked"]
-           and boxes.get("r4", {}).get("disabled") and not boxes["r4"].get("checked") and boxes.get("r5", {}).get("disabled")
+    ok8 = (all(k in boxes for k in ("r1", "r2", "r3")) and not any(x["checked"] for x in boxes.values())
+           and boxes.get("r4", {}).get("disabled") and boxes.get("r5", {}).get("disabled")
            and "Acme Phone 7" in dialog_txt and "Restart; safe mode." in dialog_txt)
-    res.add(8, ok8, "wants preselected, optional not, locked rows shown greyed and not selectable, exact text shown" if ok8 else f"dialog boxes {boxes}")
+    res.add(8, ok8, "no row preselected, locked rows shown greyed and not selectable, exact text shown" if ok8 else f"dialog boxes {boxes}")
     res.add(7, "r6" not in boxes, "a line the site did not ask for is not offered" if "r6" not in boxes else "unasked line offered")
-    br.check("input[data-row=r3]")
+    tick(br, "r1", "r2", "r3")
     br.click("#hc-share")
     resp = wait(drv, "a => (window.__hcRec || []).slice(a[0]).find(m => m.data && m.data.type === 'response' && m.data.request === a[1])", arg=[mark, A])
     got_rows = (resp or {}).get("data", {}).get("rows", [])
@@ -451,6 +457,7 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     early = got_from(drv, origin, "response", D)
     res.add(9, asked and not early, "a new request id from the same origin gets a new dialog; rows are not released again without it")
     if asked:
+        tick(br, "r1")
         br.click("#hc-share")
         wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.request === id)", 4, D)
     # a locked row forced into the dialog's form (as a hostile script in the page would) is still refused
@@ -467,6 +474,7 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     R1 = new_id()
     drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": R1, "descriptor": {"hc": HC, "purpose": "hc_test: remember", "wants": [{"field": "device"}]}})
     if has(br, "#hc-share:not([disabled])", 5000) and has(br, "#hc-remember", 800):
+        tick(br, "r1")
         br.check("#hc-remember")
         br.click("#hc-share")
         wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.request === id)", 4, R1)
@@ -540,6 +548,7 @@ def test_card_host(ctx, res, origin, wk, case, tmp, log):
     G = new_id()
     drv.evaluate("m => send(m)", {"hc": HC, "type": "request", "request": G, "descriptor": {"hc": HC, "purpose": "hc_test: decline answer", "wants": [{"field": "device"}]}})
     if has(br, "#hc-share:not([disabled])", 3000):
+        tick(br, "r1")
         br.click("#hc-share")
     wait(drv, "id => (window.__hcRec || []).find(m => m.data && m.data.type === 'response' && m.data.request === id)", 6, G)
     drv.evaluate("m => send(m)", {"hc": HC, "type": "append", "request": G, "text": "hc_test answer the holder declines"})
@@ -688,6 +697,7 @@ def run_peer(ctx, res, host_origin, assistant, case, tmp, log, expect_peer=None,
     boxes = {x["id"]: x for x in a.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")}
     dialog = text_of(a, "#hc-box")
     purpose = text_of(a, "#hc-purpose")
+    tick(a, "r1", "r2", "r3", "r8", "r9", "r10", "r11")  # not r6 and r7, which only the model proposed
     a.click("#hc-share")
     answer = None
     if has(a, "#hc-add", 30000):
@@ -743,8 +753,8 @@ def test_runtime(ctx, res, origin, wk, case, tmp, log):
     res.add(10, head_ok and granted_ok and len(lines) > 1, "peer request text = template header + granted rows verbatim" if head_ok and granted_ok else f"sent {text[:200]!r}")
     res.add(11, bool(text) and "Propose" not in text and "partner site" not in text, "the model's words are not in the request text")
     b = r["boxes"]
-    res.add(11, "r4 (locked)" in r["dialog"] and not b.get("r7", {}).get("checked", False) and "r4" not in [k for k, v in b.items() if v.get("checked")],
-            "model's proposal: locked id dropped and shown as dropped, other proposed lines not preselected")
+    res.add(11, "r4 (locked)" in r["dialog"] and not any(v.get("checked") for v in b.values()),
+            "model's proposal: locked id dropped and shown as dropped, proposed lines not preselected")
     res.add(8, all(v.get("disabled") for k, v in b.items() if k in ("r4", "r5")) and not any(v.get("checked") for k, v in b.items() if k in ("r4", "r5")),
             "peer dialog: locked lines greyed and not selectable")
     res.add(4, not case.canaries_in(json.dumps(r["trace"])), "no locked or unasked canary in any call to the peer")
@@ -842,6 +852,7 @@ def test_site(ctx, res, origin, wk, case, tmp, log, browser_ok=True):
     br.evaluate("a => window.opener && window.opener.postMessage({hc: '1.0', type: 'response', request: a[0], status: 'ok', rows: [{field: 'device', text: a[1]}]}, a[2])", [rid, major, origin])
     time.sleep(0.8)
     if shown:
+        tick(br)
         br.click("#hc-share")
     # the line(s) the card host should hand back for what this page asks
     asked = [f for f in comp["wants"].split(",") if f]
@@ -887,6 +898,7 @@ def test_site(ctx, res, origin, wk, case, tmp, log, browser_ok=True):
         rid2 = wait(br2, f"() => {{ const m = (window.__hcRec || []).filter(m => m.origin === {json.dumps(origin)} && m.data && m.data.type === 'request').pop(); return m && m.data.request; }}", 8)
         res.add(18, bool(rid2) and rid2 != rid, "a new request gets a new id" if rid2 and rid2 != rid else f"second request reused id {rid2!r}")
         if has(br2, "#hc-share", 6000):
+            tick(br2)
             br2.click("#hc-share")
             wait(page, "() => (window.__hcRows || []).length", 8)
         # HC-15: close the window while an append waits for the holder

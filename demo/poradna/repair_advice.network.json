@@ -13,12 +13,12 @@
     "description": "Advises whether a phone repair is worth it.",
     "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The case." } }, "required": ["request"] }
    },
-   "instructions": "You are the advice desk of a made-up demo site. Ask triage for a judgement. You may ask the parts desk about part availability, but never pass on the visitor's case lines. Answer in two sentences.",
+   "instructions": "You are the advice desk of a made-up demo site. Ask triage for a judgement. When the request is a Handoff Card, answer from its lines and do not contact the parts desk. Otherwise you may ask the parts desk about part availability in your own general words; never pass on what the visitor wrote. Answer in two sentences.",
    "tools": ["triage", "http://127.0.0.4:8704/parts_desk"],
    "x-scripted": {
     "steps": [
      { "call": "triage", "args": { "request": "{request}" } },
-     { "call": "parts_desk", "args": { "request": "{request}" } }
+     { "call": "parts_desk", "if": "^(?![\\s\\S]*\\[Handoff Card )", "args": { "request": "Do you have screens for phones in stock?" } }
     ],
     "reply": [ { "say": "Second Opinion Repair Advice (demo): {triage}" } ]
    }

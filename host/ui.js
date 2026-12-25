@@ -4,8 +4,13 @@ import { IdbStore } from "/lib/store.js";
 
 export const store = new IdbStore("handoff-card");
 const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("handoff-card") : null;
-export const notifyChanged = () => { try { channel?.postMessage("changed"); } catch {} };
-export const onChanged = fn => channel?.addEventListener("message", fn);
+const here = new Set(); // a BroadcastChannel never delivers to its own page, so this page is told directly
+export const notifyChanged = () => {
+  try { channel?.postMessage("changed"); } catch {}
+  for (const fn of here) fn();
+};
+/** Runs `fn` after any change of the stored cards, made in another tab or on this very page. */
+export const onChanged = fn => { here.add(fn); channel?.addEventListener("message", () => fn()); };
 
 /** The holder's active card id: the one chosen on the card page, else the newest. */
 export async function activeCardId() {
@@ -56,13 +61,14 @@ export function issuerLabel(row) {
 
 /**
  * Row consent (HC-8): origin, purpose, each proposed row with its exact text and its own
- * toggle; locked rows greyed and not selectable; a free note; "remember" for the session.
+ * toggle, none of them ticked in advance; locked rows greyed and not selectable; a free
+ * note; "remember" for the session.
  * Resolves to { ids, note, remember } or null (declined).
  */
 export function renderConsent(box, view, info) {
   return new Promise(resolve => {
     const items = view.rows.map(r => {
-      const cb = el("input", { type: "checkbox", "data-row": r.id, disabled: !r.selectable, checked: r.selected, "aria-label": `share ${r.field}` });
+      const cb = el("input", { type: "checkbox", "data-row": r.id, disabled: !r.selectable, "aria-label": `share ${r.field}` });
       const tags = [];
       if (r.lock) tags.push(el("span", { class: "badge lock" }, "locked · never leaves this card"));
       else if (r.inWants) tags.push(el("span", { class: "badge" }, "asked for"));
@@ -89,10 +95,16 @@ export function renderConsent(box, view, info) {
     const share = el("button", { class: "primary", id: "hc-share" }, "Share selected lines");
     const decline = el("button", { id: "hc-decline" }, "Don't share");
     const finish = v => { share.disabled = decline.disabled = true; resolve(v); };
-    share.addEventListener("click", () => finish({
-      ids: [...box.querySelectorAll("input[data-row]")].filter(c => c.checked && !c.disabled).map(c => c.dataset.row),
-      note: note.value, remember: remember.checked,
-    }));
+    const pickHint = el("p", { class: "hint pick-hint", id: "hc-pick-hint", role: "status" });
+    share.addEventListener("click", () => {
+      const ids = [...box.querySelectorAll("input[data-row]")].filter(c => c.checked && !c.disabled).map(c => c.dataset.row);
+      // Nothing is ticked in advance, so an empty "Share" is more likely a slip than an answer.
+      if (!ids.length && !note.value.trim() && view.rows.some(r => r.selectable)) {
+        pickHint.textContent = "Nothing is ticked yet. Tick the lines you want to share, or press “Don't share”.";
+        return;
+      }
+      finish({ ids, note: note.value, remember: remember.checked });
+    });
     decline.addEventListener("click", () => finish(null));
     const where = info.binding === "peer"
       ? [el("p", {}, "Your assistant wants to hand your case to the agents of"), el("div", { class: "who", id: "hc-origin" }, info.origin),
@@ -105,9 +117,10 @@ export function renderConsent(box, view, info) {
       items.length || missing.length ? el("ul", { class: "pick" }, items, missing) : null,
       missing.length ? el("p", { class: "hint" }, "Lines marked “not on your card” cannot be sent; the site is not told which lines you have.") : null,
       dropped,
-      el("p", { class: "hint" }, "Only the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist."),
+      el("p", { class: "hint" }, "Nothing is ticked in advance. Only the lines you tick go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist."),
       note,
       el("label", { class: "opt" }, remember, " Remember these lines for ", info.origin, " until I close this window (a new line or a new kind of line asks again; locks still apply)"),
+      pickHint,
       el("div", { class: "actions" }, share, decline)));
   });
 }

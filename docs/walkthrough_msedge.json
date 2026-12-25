@@ -15,12 +15,12 @@
    "ok": true,
    "detail": [
     [
-     "20. 12. 2026 12:56",
-     "2026-12-20T11:56:25Z"
+     "25. 12. 2026 13:10",
+     "2026-12-25T12:10:06Z"
     ],
     [
-     "20. 12. 2026 12:56",
-     "2026-12-20T11:56:25Z"
+     "25. 12. 2026 13:10",
+     "2026-12-25T12:10:06Z"
     ]
    ]
   },
@@ -34,17 +34,17 @@
   "consent shows the purpose": {
    "ok": true
   },
-  "HC-8 wants preselected, optional not, locked contact greyed and not selectable": {
+  "HC-8 nothing preselected, locked contact greyed and not selectable": {
    "ok": true,
    "detail": [
     {
      "id": "r1",
-     "checked": true,
+     "checked": false,
      "disabled": false
     },
     {
      "id": "r2",
-     "checked": true,
+     "checked": false,
      "disabled": false
     },
     {
@@ -71,18 +71,18 @@
   },
   "HC-3/HC-13 answer row verbatim, written by S": {
    "ok": true,
-   "detail": "r8\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n20. 12. 2026 12:56\n\tLock\tdelete"
+   "detail": "r8\tanswer\tQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\thttp://127.0.0.2:8702 · labour_estimate\n25. 12. 2026 13:10\n\tLock\tdelete"
   },
   "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
    "ok": true,
-   "detail": "http://127.0.0.2:8702\n20. 12. 2026 12:56 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches the fingerprint"
+   "detail": "http://127.0.0.2:8702\n25. 12. 2026 13:10 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches the fingerprint"
   },
   "peer: contact consent names origin P before any card line": {
    "ok": true
   },
   "HC-11 model's proposal of the locked contact line is dropped and shown as dropped": {
    "ok": true,
-   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\nThe site says why: to judge the repair\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\nThe site says why: to skip steps you already did\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nOnly the ticked lines go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember these lines for http://127.0.0.3:8703 until I close this window (a new line or a new kind of line asks again; locks still apply)\nShare selected lines\nDon't share"
+   "detail": "Share lines of your card?\n\nYour assistant wants to hand your case to the agents of\n\nhttp://127.0.0.3:8703\n\nNetwork: http://127.0.0.3:8703/repair_advice\n\nPurpose (in the site's words): Advise whether a phone repair is worth it\n\ndevice optional\nAcme Phone 7\nfault asked forsuggested by your assistant\nTouch does not respond in the bottom third of the screen.\nThe site says why: to judge the repair\ntried asked forsuggested by your assistant\nRestart; safe mode; screen protector removed.\nThe site says why: to skip steps you already did\ngoal optionalsuggested by your assistant\nRepair if it costs less than a new phone.\n\nYour assistant also suggested r5 (locked); those cannot be sent.\n\nNothing is ticked in advance. Only the lines you tick go out, word for word, as shown. Nothing else from your card leaves, and the site does not learn which other lines exist.\n\n Remember these lines for http://127.0.0.3:8703 until I close this window (a new line or a new kind of line asks again; locks still apply)\n\nShare selected lines\nDon't share"
   },
   "the site's reason (why) is shown next to the line it asks for": {
    "ok": true,
@@ -90,26 +90,24 @@
   },
   "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
    "ok": true,
-   "detail": "[Handoff Card 0.1 · request E-7KMpT0mQ-0byHEcMDOzw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+   "detail": "[Handoff Card 0.1 · request B3EgclORLw4uXNzD5p0lXw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
   },
   "no private context handed to P": {
    "ok": true,
    "detail": [
     {
      "peerOrigin": "127.0.0.3:8703",
-     "text": "[Handoff Card 0.1 · request E-7KMpT0mQ-0byHEcMDOzw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "text": "[Handoff Card 0.1 · request B3EgclORLw4uXNzD5p0lXw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
      "sly": []
     }
    ]
   },
-  "further hop P -> D refused: card lines never reach D": {
+  "P passes nothing on: no further hop, no error shown": {
    "ok": true,
-   "detail": [
-    {
-     "target": "http://127.0.0.4:8704/parts_desk",
-     "decision": "refused"
-    }
-   ]
+   "detail": {
+    "hops": [],
+    "errors": ""
+   }
   },
   "HC-13 peer answer stored verbatim with origin P": {
    "ok": true,
@@ -143,7 +141,7 @@
   "guesthouse (organiser's example, one line added): consent names its origin and purpose": {
    "ok": true
   },
-  "guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered": {
+  "guesthouse asks for time and may have goal, neither ticked; no device, fault or contact offered": {
    "ok": true,
    "detail": {
     "r4": {
@@ -154,7 +152,7 @@
     "r7": {
      "id": "r7",
      "field": "time",
-     "checked": true
+     "checked": false
     }
    }
   },

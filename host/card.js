@@ -68,7 +68,8 @@ function render() {
       el("td", { class: "from" }, issuerLabel(r), el("div", { class: "hint when", title: r.issued }, when(r.issued))),
       el("td", { class: "lockc" }, lock), el("td", { class: "delc" }, del));
   }));
-  whatEachSiteSaw(card).then(saw => renderSaw($("#saw"), saw, card));
+  const shown = card;
+  whatEachSiteSaw(shown).then(saw => { if (card === shown) renderSaw($("#saw"), saw, shown); }); // an older card never overwrites a newer one
 }
 
 $("#load-demo").addEventListener("click", () => act(async () => save(await demoCard())));

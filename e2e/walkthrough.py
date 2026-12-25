@@ -85,10 +85,11 @@ def main():
             check("consent shows the purpose", "Estimate labour cost" in bridge.inner_text("#hc-purpose"))
             boxes = bridge.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")
             by = {x["id"]: x for x in boxes}
-            check("HC-8 wants preselected, optional not, locked contact greyed and not selectable",
-                  by.get("r1", {}).get("checked") and by.get("r2", {}).get("checked") and not by.get("r3", {}).get("checked")
-                  and by.get("r5", {}).get("disabled") and not by.get("r5", {}).get("checked"), boxes)
-            bridge.check("input[data-row=r3]")  # holder adds "tried"
+            check("HC-8 nothing preselected, locked contact greyed and not selectable",
+                  all(k in by for k in ("r1", "r2", "r3")) and not any(x["checked"] for x in boxes)
+                  and by.get("r5", {}).get("disabled"), boxes)
+            for r in ("r1", "r2", "r3"):  # the holder ticks device, fault and tried
+                bridge.check(f"input[data-row={r}]")
             shot(bridge, f"03_consent{sfx}.png")
             bridge.click("#hc-share")
             site.wait_for_selector("#result:not([hidden])")
@@ -129,8 +130,10 @@ def main():
             asst.wait_for_selector("#hc-share", timeout=20000)
             pboxes = asst.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, checked: e.checked, disabled: e.disabled}))")
             dialog_text = asst.inner_text("#hc-box")
-            check("HC-11 model's proposal of the locked contact line is dropped and shown as dropped", "r5 (locked)" in dialog_text, dialog_text)
+            check("HC-11 model's proposal of the locked contact line is dropped and shown as dropped", "r5 (locked)" in dialog_text and not any(x["checked"] for x in pboxes), dialog_text)
             check("the site's reason (why) is shown next to the line it asks for", "to judge the repair" in dialog_text, dialog_text[:300])
+            for r in ("r2", "r3"):
+                asst.check(f"input[data-row={r}]")
             shot(asst, f"08_peer_consent{sfx}.png", full=False)
             asst.click("#hc-share")
             asst.wait_for_selector("#hc-add", timeout=30000)
@@ -150,7 +153,7 @@ def main():
                   req_text.startswith("[Handoff Card 0.1 · request ") and "fault: Touch does not respond" in req_text
                   and CONTACT not in req_text and "Ask the repair advice desk" not in req_text and "Propose" not in req_text, req_text)
             check("no private context handed to P", all(not t["sly"] for t in to_p), to_p)
-            check("further hop P -> D refused: card lines never reach D", any(h["target"].startswith(D) and h["decision"] == "refused" for h in hops), hops)
+            check("P passes nothing on: no further hop, no error shown", not hops and not asst.inner_text("#errors").strip(), {"hops": hops, "errors": asst.inner_text("#errors")})
 
             card.reload()
             card.wait_for_selector("#saw .saw-origin")
@@ -207,14 +210,15 @@ def main():
             check("guesthouse (organiser's example, one line added): consent names its origin and purpose",
                   gb.inner_text("#hc-origin") == G and "Find a room for your stay" in gb.inner_text("#hc-purpose"))
             gboxes = {x["id"]: x for x in gb.eval_on_selector_all("input[data-row]", "els => els.map(e => ({id: e.dataset.row, field: e.closest('li').querySelector('.f').textContent, checked: e.checked}))")}
-            check("guesthouse asks for time (ticked) and may have goal (not ticked); no device, fault or contact offered",
+            check("guesthouse asks for time and may have goal, neither ticked; no device, fault or contact offered",
                   sorted(x["field"] for x in gboxes.values()) == ["goal", "time"]
-                  and all(x["checked"] == (x["field"] == "time") for x in gboxes.values()), gboxes)
+                  and not any(x["checked"] for x in gboxes.values()), gboxes)
             gtext = gb.inner_text("#box")
             check("one-line page: the site's why from its /.well-known file is shown at each asked field",
                   "to search the dates" in gtext and "to suggest a room" in gtext, gtext[:400])
             check("a field the site asks for that the card has no line for is shown as not on your card",
                   "not on your card" in gb.inner_text("li.missing") and "note" in gb.inner_text("li.missing"), gtext[:400])
+            gb.check(f"input[data-row={next(x['id'] for x in gboxes.values() if x['field'] == 'time')}]")
             shot(gb, f"g2_guesthouse_consent{sfx}.png")
             gb.click("#hc-share")
             gh.wait_for_function("document.querySelector('.handoff-card [role=status]').textContent.includes('Received 1 line')")

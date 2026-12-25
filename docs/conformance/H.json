@@ -5,7 +5,7 @@
   "CH",
   "RT"
  ],
- "browser": "msedge 159.0.4402.72",
+ "browser": "msedge 159.0.4402.78",
  "real_flags": true,
  "core": true,
  "conforms": true,
@@ -63,8 +63,8 @@
    "hc": 8,
    "status": "PASS",
    "core": false,
-   "title": "Per-row consent with exact text; locked not selectable",
-   "reason": "wants preselected, optional not, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable"
+   "title": "Per-row consent with exact text; nothing preselected; locked not selectable",
+   "reason": "no row preselected, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable"
   },
   {
    "hc": 9,
@@ -85,7 +85,7 @@
    "status": "PASS",
    "core": false,
    "title": "Model proposes ids only; its words never leave",
-   "reason": "the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, other proposed lines not preselected"
+   "reason": "the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, proposed lines not preselected"
   },
   {
    "hc": 12,

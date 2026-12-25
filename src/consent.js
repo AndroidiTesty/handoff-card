@@ -10,11 +10,12 @@ const fieldsOf = list => new Set((list || []).map(w => w.field));
 
 /**
  * What the consent dialog shows for one request (HC-8, HC-11).
- * - rows whose field is in `wants` start selected, `optional` rows start unselected;
+ * - no row starts selected, whether the site wants it, marks it optional or a model proposed
+ *   it: the holder ticks each one (`inWants` and `inOptional` only label the row);
  * - locked rows are shown greyed and cannot be selected;
  * - ids a model proposed are only marked; unknown, deleted or locked ids are dropped
  *   and listed so the holder can see what was refused.
- * Rows outside the descriptor are shown only when proposed (never selected by default).
+ * Rows outside the descriptor are shown only when proposed.
  */
 export function consentView(card, descriptor, { proposed = [] } = {}) {
   const wants = fieldsOf(descriptor.wants), optional = fieldsOf(descriptor.optional);
@@ -41,7 +42,6 @@ export function consentView(card, descriptor, { proposed = [] } = {}) {
       id: r.id, field: r.field, text: r.text, lock: r.lock, issuer: r.issuer, imported: r.imported === true,
       inWants, inOptional, proposed: isProposed, why: why.get(r.field) || "",
       selectable: !r.lock,
-      selected: !r.lock && inWants,
       looksLikeContact: !r.lock && looksLikeContact(r.text),
     });
   }

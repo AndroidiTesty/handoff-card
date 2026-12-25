@@ -1,0 +1,79 @@
+{
+ "browser": "msedge",
+ "phone": false,
+ "keyboard": false,
+ "all_ok": true,
+ "checks": {
+  "consent window starts with nothing ticked": {
+   "ok": true,
+   "detail": [
+    {
+     "id": "r1",
+     "checked": false
+    },
+    {
+     "id": "r2",
+     "checked": false
+    },
+    {
+     "id": "r3",
+     "checked": false
+    },
+    {
+     "id": "r4",
+     "checked": false
+    }
+   ]
+  },
+  "'Share' with nothing ticked sends nothing and says what to do": {
+   "ok": true,
+   "detail": "Nothing is ticked yet. Tick the lines you want to share, or press “Don't share”."
+  },
+  "same page, no reload: the answer is a new line on the card": {
+   "ok": true,
+   "detail": "r8\tanswer\tSecond Opinion Repair Advice (demo): The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair "
+  },
+  "same page, no reload: 'What each site saw' names the site and the two lines": {
+   "ok": true,
+   "detail": "http://127.0.0.3:8703\n25. 12. 2026 13:17 · you shared 2 lines to its agents\nPurpose, in its words: Advise whether a phone repair is worth it\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: device (not shared), goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches the fingerprint logged"
+  },
+  "no error is shown when the holder did nothing wrong": {
+   "ok": true,
+   "detail": ""
+  },
+  "the advice desk tried no further hop and the parts desk was not contacted": {
+   "ok": true,
+   "detail": {
+    "hops": [],
+    "to_d": []
+   }
+  },
+  "a reload shows the same": {
+   "ok": true
+  },
+  "a partner that passes card lines on is refused and the holder sees it": {
+   "ok": true,
+   "detail": {
+    "shown": "further_hop: a partner tried to pass card lines on to http://127.0.0.4:8704/parts_desk; refused",
+    "hops": [
+     {
+      "target": "http://127.0.0.4:8704/parts_desk",
+      "decision": "refused"
+     }
+    ]
+   }
+  },
+  "the other site was never contacted": {
+   "ok": true,
+   "detail": []
+  },
+  "a partner's own question to another site is asked in the chat, word for word, and can be answered there": {
+   "ok": true,
+   "detail": "🔗 Contact Parts desk on your behalf?127.0.0.4:8704 · est. ~164 tokens (~$0.00 (mock))“Do you sell phone screens?”✕ Declined"
+  },
+  "after a 'no' the answer still comes back to the card and nothing reached the other site": {
+   "ok": true,
+   "detail": []
+  }
+ }
+}

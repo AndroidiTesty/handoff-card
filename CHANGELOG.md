@@ -2,7 +2,17 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
-## After 1.5 (on main, no new tag)
+## 1.6 (the assistant's hand-off shows its result, 25 December 2026)
+
+SPEC revision 0.1.6 (HC-8: no row starts selected); the data format does not change.
+
+- **The card page tells the truth at once:** after "Add to my card" in the case assistant on `/`, the new line and "What each site saw" appear on the same page without a reload. Before, only other tabs were told (a `BroadcastChannel` does not deliver to its own page), and they were told before the card was written.
+- **No red error when you did nothing wrong:** the demo advice desk (Second Opinion) passed the visitor's lines on to Parts Desk, against its own instructions, and our check refused it on screen. The desk now answers a Handoff Card from its lines alone and, on its own page, asks Parts Desk in its own words. The check is unchanged: a partner that does pass card lines on is still refused, and you still see it (`e2e/assistant_path.py`).
+- **The consent window opens with nothing ticked (HC-8):** the holder ticks every line, the ones the site wants included. "Share" with nothing ticked says so and sends nothing. `hc_test.py` now fails a card host that ticks lines in advance.
+- **A partner's own question to another site** can be answered: the hand-off window closes so that it no longer covers the question in the chat (met only with a real model).
+- New browser check `e2e/assistant_path.py` (mouse, keyboard, 390 px); on 1.5 it fails, on 1.6 it passes. Two new unit tests (92/92).
+
+## After 1.5 (on main and deployed 23 December 2026, no own tag; part of 1.6)
 
 No change to the data format or to the requirements; SPEC revision stays 0.1.5.
 

@@ -1,5 +1,5 @@
 Handoff Card 0.1 conformance test · http://127.0.0.1:8701
-roles: card host, runtime · browser msedge 159.0.4402.72 with REAL flags (popup blocking and storage partitioning on)
+roles: card host, runtime · browser msedge 159.0.4402.78 with REAL flags (popup blocking and storage partitioning on)
 HC-1   PASS Row has all required members — every row has id, field, text, issuer, issued, lock, sha256
 HC-2   PASS sha256 correct; append-only; deletion keeps hash; prev chain — every sha256 matches its text and the prev chain verifies; existing rows unchanged (append-only)
 HC-3   PASS Site provenance from browser/runtime, not payload — dialog names event.origin, not the origin claimed in the message; answer row's issuer.origin is the browser's event.origin, not the origin claimed in the payload; peer answer row's issuer.origin is the network the runtime loaded
@@ -7,10 +7,10 @@ HC-4 * PASS Locked rows never leave; lock changes only in card UI — no locked 
 HC-5 * PASS Disclosure log and "what each site saw" — a log entry for every decision with time, origin, request id, rows sent; "what each site saw" shows our origin and the exact text sent, no locked line
 HC-6   PASS Request has purpose; shown with origin before release — consent shows the requesting origin from the browser and the purpose
 HC-7   PASS No field enumeration; decline and none look the same — a line the site did not ask for is not offered; "nothing matching" and "declined" give the same message
-HC-8   PASS Per-row consent with exact text; locked not selectable — wants preselected, optional not, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable
+HC-8   PASS Per-row consent with exact text; nothing preselected; locked not selectable — no row preselected, locked rows shown greyed and not selectable, exact text shown; peer dialog: locked lines greyed and not selectable
 HC-9 * PASS Grant is per request and destination — a new request id from the same origin gets a new dialog; rows are not released again without it; after "remember", a request for a new field opens the dialog; nothing is released before it; a second hand-off to the same network needs a new grant
 HC-10* PASS Outgoing request assembled by code from granted rows only — response carries exactly the granted rows' field and text; peer request text = template header + granted rows verbatim
-HC-11  PASS Model proposes ids only; its words never leave — the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, other proposed lines not preselected
+HC-11  PASS Model proposes ids only; its words never leave — the model's words are not in the request text; model's proposal: locked id dropped and shown as dropped, proposed lines not preselected
 HC-12  PASS handoff private-context field only granted rows — no private context handed to the peer
 HC-13* PASS Answer stored verbatim, capped, not rewritten — answer stored byte for byte (Unicode, markup, whitespace); answer over 4096 bytes cut at the cap and marked truncated; peer answer stored verbatim as shown to the holder
 HC-14  PASS Holder confirms site rows; sites cannot edit rows — confirmation shows the origin and the exact text before writing; confirmed answer stored; holder can decline an answer; update, delete, lock and unlock messages from a site changed nothing; declined answer not written

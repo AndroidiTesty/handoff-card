@@ -125,3 +125,10 @@ N1-N8 are now in SPEC 0.1.1. These notes are new; SPEC is not changed for them.
 ## `why` with a one-line component, fields not on the card
 - The one-line component sends only field names. It now reads its own origin's `/.well-known/handoff-card.json` and, for the request with the same `purpose` and no `network`, adds each field's `why`. A site without the file works as before.
 - The consent view lists the fields the request names that the card has no line for; the window shows them as "not on your card". Nothing about them goes to the site (HC-7).
+
+# v1.6 (task #4779): SPEC 0.1.6
+
+## HC-8 · Nothing ticked in advance
+- Up to 0.1.5 the rows a site *wants* started selected. That let the site's request decide the default, and one press of "Share" sent lines the holder had not touched. Now every row starts unselected; "asked for", "optional" and "suggested by your assistant" are labels only.
+- "Share" with nothing ticked and no note does not answer the site; the dialog asks the holder to tick a line or press "Don't share". When there is no line that could be ticked, it answers "none" as before (HC-7).
+- "Remember for this origin" (HC-9) is unchanged: it covers lines the holder ticked before.

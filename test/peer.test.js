@@ -6,7 +6,10 @@ import { createCard, appendRow } from "../src/card.js";
 import { MemoryStore } from "../src/store.js";
 import { demoCard } from "../src/demo.js";
 import { sha256Hex } from "../src/hash.js";
+import { scriptedCompletion } from "../host/runtime/llm.js";
+import { readFile } from "node:fs/promises";
 
+const wanted = r => r.inWants && r.selectable; // a holder who ticks what the site asks for
 const P = "http://127.0.0.3:8703", NET = P + "/repair_advice", CANARY = "CANARY-P9";
 const MANIFEST = { networks: [{ name: "repair_advice", handoff: { hc: "0.1", purpose: "Advise whether a repair is worth it",
   wants: [{ field: "fault" }, { field: "tried" }], optional: [{ field: "goal" }] } }] };
@@ -15,7 +18,7 @@ async function setup(ui = {}) {
   const store = new MemoryStore(); const card = await demoCard({ canary: CANARY }); await store.put(card);
   const seen = { consent: [], confirm: [], errors: [] };
   const h = new PeerHandoff({ store, cardId: card.id, ui: {
-    consentPeer: async (v, info) => { seen.consent.push({ v, info }); return { ids: v.rows.filter(r => r.selected).map(r => r.id) }; },
+    consentPeer: async (v, info) => { seen.consent.push({ v, info }); return { ids: v.rows.filter(wanted).map(r => r.id) }; },
     confirmAnswer: async info => { seen.confirm.push(info); return { ok: true }; },
     error: c => seen.errors.push(c), ...ui } });
   return { store, h, cardId: card.id, seen };
@@ -54,7 +57,7 @@ test("declining sends nothing and logs a decline; a peer without a descriptor ge
 
 test("HC-9 remembered grant is per origin + network URL", async () => {
   let dialogs = 0;
-  const { h } = await setup({ consentPeer: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; } });
+  const { h } = await setup({ consentPeer: async v => { dialogs++; return { ids: v.rows.filter(wanted).map(r => r.id), remember: true }; } });
   await h.beforePeerCall(peer); await h.beforePeerCall(peer);
   assert.equal(dialogs, 1);
   const M2 = { networks: [{ name: "parts", handoff: MANIFEST.networks[0].handoff }] };
@@ -64,7 +67,7 @@ test("HC-9 remembered grant is per origin + network URL", async () => {
 
 test("HC-9 peer remember covers only the lines granted: a new field asks again (N1)", async () => {
   let dialogs = 0;
-  const { h } = await setup({ consentPeer: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; } });
+  const { h } = await setup({ consentPeer: async v => { dialogs++; return { ids: v.rows.filter(wanted).map(r => r.id), remember: true }; } });
   const first = await h.beforePeerCall(peer);
   const same = await h.beforePeerCall(peer);
   assert.equal(dialogs, 1);
@@ -161,6 +164,39 @@ test("D2 further hop: a row passed on with zero-width characters in place of the
   assert.match(hop("neighbourEvaNovak,Cejl55,Brnohasaspare"), /Skipped/);
   assert.equal(hop("Is a spare screen in stock in Brno?"), "");
   assert.equal(hop("Is\u200Ba\u200Bspare\u200Bscreen\u200Bin\u200Bstock?"), "");
+});
+
+test("the page is told after the card is stored, not before: log entry first, then the answer line", async () => {
+  // v1.5 told it while the dialog closed, before the write, so the card page could not show the new line.
+  const told = [];
+  const { h, store, cardId } = await setup({ changed: () => told.push(store.get(cardId).then(c => [c.log.length, c.rows.length])) });
+  const n = (await store.get(cardId)).rows.length;
+  const call = await h.beforePeerCall(peer);
+  await h.afterPeerCall({ ...call, result: { text: "Repair is worth it." } });
+  assert.deepEqual(await Promise.all(told), [[1, n], [1, n + 1]]);
+});
+
+test("Second Opinion's own script: a hand-off is answered without a further hop; its question to the parts desk is its own words", async () => {
+  const net = JSON.parse(await readFile(new URL("../demo/poradna/repair_advice.network.json", import.meta.url), "utf8"));
+  const script = net.tools[0]["x-scripted"];
+  const tools = ["triage", "parts_desk"].map(name => ({ type: "function", function: { name } }));
+  const { h } = await setup();
+  const { text } = await h.beforePeerCall(peer);
+  const run = request => { // every call the script makes for one request
+    const calls = [], messages = [{ role: "user", content: request }];
+    for (let r; (r = scriptedCompletion(script, messages, tools)) && r.toolCalls.length;) {
+      const { name, arguments: args } = r.toolCalls[0].function;
+      calls.push([name, JSON.parse(args).request]);
+      messages.push({ role: "assistant", tool_calls: r.toolCalls }, { role: "tool", name, content: "ok" });
+    }
+    return calls;
+  };
+  assert.deepEqual(run(text).map(c => c[0]), ["triage"]);
+  const own = run("My phone's touch screen stopped responding. Is a repair worth it?");
+  assert.deepEqual(own.map(c => c[0]), ["triage", "parts_desk"]);
+  assert.equal(own[1][1].includes("stopped responding"), false, "the visitor's words are not passed on");
+  assert.equal(h.checkFurtherHop({ url: "x", requestText: own[1][1] }), "");
+  assert.match(h.checkFurtherHop({ url: "x", requestText: text }), /Skipped/, "the check itself is unchanged");
 });
 
 test("peerDescriptor reads the per-network handoff metadata", () => {

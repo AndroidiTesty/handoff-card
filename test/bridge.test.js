@@ -7,6 +7,7 @@ import { makeMessage, newRequestId } from "../src/messages.js";
 import { demoCard } from "../src/demo.js";
 import { HandoffError, appendRow } from "../src/card.js";
 
+const wanted = r => r.inWants && r.selectable; // a holder who ticks what the site asks for
 const S = "https://repair.example", OTHER = "https://evil.example", CANARY = "CANARY-B1";
 const D = { hc: "0.1", purpose: "Estimate labour cost", wants: [{ field: "device" }, { field: "fault" }, { field: "contact" }], optional: [{ field: "tried" }] };
 
@@ -16,7 +17,7 @@ async function setup(uiOver = {}) {
   await store.put(card);
   const seen = { consent: [], append: [], errors: [] };
   const ui = {
-    consent: async (view, info) => { seen.consent.push({ view, info }); return { ids: view.rows.filter(r => r.selected).map(r => r.id) }; },
+    consent: async (view, info) => { seen.consent.push({ view, info }); return { ids: view.rows.filter(wanted).map(r => r.id) }; },
     confirmAppend: async info => { seen.append.push(info); return { ok: true }; },
     error: (code, msg) => seen.errors.push(code),
     ...uiOver,
@@ -108,7 +109,7 @@ test("HC-9 remember for this origin: session only, skips the dialog, still appli
   const s = { get: k => session.get(k), set: (k, v) => session.set(k, v) };
   const store = new MemoryStore(); const card = await demoCard({ canary: CANARY }); await store.put(card);
   let dialogs = 0;
-  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(wanted).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
   const core = new BridgeCore({ store, cardId: card.id, site: S, ui, session: s });
   await core.handle(ev(S, req()));
   const r2 = await core.handle(ev(S, req()));
@@ -126,7 +127,7 @@ test("HC-9 remember covers only the lines granted: a new field, a new line or an
   const s = { get: k => session.get(k), set: (k, v) => session.set(k, v) };
   const store = new MemoryStore(); const card = await demoCard({ canary: CANARY }); await store.put(card);
   let dialogs = 0;
-  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(wanted).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
   const core = new BridgeCore({ store, cardId: card.id, site: S, ui, session: s });
   const DEV = { hc: "0.1", purpose: "Price the part", wants: [{ field: "device" }] };
   const r1 = await core.handle(ev(S, req(newRequestId(), DEV)));
@@ -162,7 +163,7 @@ test("M3 remember covers one purpose: the same fields for another purpose ask ag
   const s = new Map();
   const store = new MemoryStore(); const card = await demoCard(); await store.put(card);
   let dialogs = 0;
-  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(r => r.selected).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
+  const ui = { consent: async v => { dialogs++; return { ids: v.rows.filter(wanted).map(r => r.id), remember: true }; }, confirmAppend: async () => ({ ok: true }), error: () => {} };
   const core = new BridgeCore({ store, cardId: card.id, site: S, ui, session: { get: k => s.get(k), set: (k, v) => s.set(k, v) } });
   const DEV = { hc: "0.1", purpose: "Price the part", wants: [{ field: "device" }] };
   await core.handle(ev(S, req(newRequestId(), DEV)));

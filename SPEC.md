@@ -1,9 +1,10 @@
 # Handoff Card 0.1
 
-Status: draft for discussion · revision 0.1.5, 20 December 2026 · Night Shift team
+Status: draft for discussion · revision 0.1.6, 25 December 2026 · Night Shift team
 Builds on: *Minimum Viable Specification for a Worldwide Agentic Web*, MVP Profile 0.2 (6 November 2026), cited as **[AW]** with its section numbers. An extension of [AW], not a new protocol (Appendix A). Reading time: about 10 minutes.
 
 **Changelog** (the data version stays `"hc": "0.1"`; details in `docs/spec_notes.md`).
+**0.1.6** (25 Dec 2026): no row starts selected in the consent dialog, `wants` rows included; the holder ticks each one (HC-8).
 **0.1.5** (20 Dec 2026), from the third review: the further-hop check also ignores letter case and invisible format characters such as a zero-width space (§4.2).
 **0.1.4** (20 Dec 2026), from the second review: "remember" covers one purpose too (HC-9); every row from a file is marked, the holder's own included (HC-20); the further-hop check ignores white space and line breaks and looks at each line of a row (§4.2); `why` and fields the card has no line for are shown to the holder (HC-6); U+0085, VT and FF are line breaks in the peer template (§5).
 **0.1.3** (20 Dec 2026), from the first review: "remember" covers only the rows granted for the fields asked (HC-9); an answer only after rows were released (HC-18); site rows from a file are marked (HC-20); line breaks in the peer template (§5); limits on descriptors and URL field tags (HC-6, §3.1).
@@ -87,7 +88,7 @@ A site says what it wants and why: in its `agent-manifest.json` as optional per-
 ### 4.2 Consent
 Handoff consent is layered on [AW] consent, not a replacement for it.
 
-- **HC-8** Before any row leaves, the holder MUST see the requesting origin, the purpose and the exact text of each row proposed, each with its own toggle. `wants` rows start selected, `optional` rows unselected, locked rows greyed and not selectable. The holder MAY add a note; it becomes a holder row.
+- **HC-8** Before any row leaves, the holder MUST see the requesting origin, the purpose and the exact text of each row proposed, each with its own toggle. Every row MUST start unselected, whether it is in `wants` or `optional` or a model proposed it; the dialog MAY label which is which. Locked rows are greyed and not selectable. The holder MAY add a note; it becomes a holder row.
 - **HC-9** A grant covers one request id and one destination: the origin and, in the peer binding, the exact network URL ([AW] §5 "Destination-scoped private-context policies"). Released rows MUST NOT go to another origin, or to the same origin for a new request, without a new grant. "Remember for this origin" MAY skip the dialog for the session only ([AW] §5 "Consent before contact") and MUST still apply locks and the log. It MUST cover only the rows the holder granted, for the fields and the purpose that request named, to that destination: a request that names another field or another purpose (compared after folding white space), or would offer a row the dialog did not show then, MUST open the dialog again.
 - **Peer binding, two steps in one dialog.** The rows to offer come from the peer's descriptor, readable only after contact, and [AW] puts consent before contact. The dialog SHOULD first name origin and network and say nothing from the card is sent; after "Continue" the runtime reads the peer's public files and the same dialog shows purpose and rows. Declining at either step sends no card line.
 - **Further hops.** Each hop the peer makes repeats [AW] origin consent ("Per hop policy") and gets **no** card rows without its own grant. A runtime SHOULD refuse a further hop whose text carries the Handoff header or a released row verbatim, comparing after folding runs of white space and line breaks to one space, ignoring letter case and invisible format characters (Unicode Cf, such as a zero-width space), and also each line of a multi-line row on its own (the peer received it indented, §5); this check is textual and misses a reworded row (§9). A peer's own site actions on its own origin are not a further hop.
@@ -180,7 +181,7 @@ Roles: **card host** (CH), **requesting site** (RS), **runtime** (RT, peer bindi
 | **HC-5** core | Disclosure log and "what each site saw" | ● | | |
 | HC-6 | Request has purpose; shown with origin before release | ● | ● | |
 | HC-7 | No field enumeration; decline and none look the same | ● | | |
-| HC-8 | Per-row consent with exact text; locked not selectable | ● | | ● |
+| HC-8 | Per-row consent with exact text; nothing preselected; locked not selectable | ● | | ● |
 | **HC-9** core | Grant per request and destination; session memory only, for the granted rows only | ● | | ● |
 | **HC-10** core | Outgoing request assembled by code from granted rows only | ● | | ● |
 | HC-11 | Model proposes ids only; its words never leave | ● | | ● |

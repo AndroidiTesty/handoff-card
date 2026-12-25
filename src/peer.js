@@ -8,6 +8,7 @@
 //
 // ui.consentPeer(view, info) -> { ids, note, remember } | null
 // ui.confirmAnswer(info)     -> { ok, auto }
+// ui.changed()               the stored card has a new log entry or line (optional)
 // ui.error(code, message)
 import { HandoffError, appendRow, appendLog, capText } from "./card.js";
 import { validateDescriptor, newRequestId } from "./messages.js";
@@ -110,6 +111,7 @@ export class PeerHandoff {
     const decision = rows.length === 0 ? "decline" : decisionOf(view, { rows: grant.rows.filter(id => view.rows.some(r => r.id === id)) });
     working = await appendLog(working, await makeLogEntry({ at: this.now(), request, origin, network: url, binding: "peer", purpose: descriptor.purpose, decision, rows }));
     await this.store.put(working);
+    this.ui.changed?.();
     if (!rows.length) return { refused: `The holder shared no card lines with ${origin}; nothing was sent. Continue without it.` };
     for (const r of rows) this.released.push(r.text);
     // HC-10: the outgoing text is the template plus granted rows, built here; no model words.
@@ -134,6 +136,7 @@ export class PeerHandoff {
     const issuer = { kind: "site", origin, network, tool: networkName, request };
     const card = await appendRow(await this.card(), { field: "answer", text, issuer, now: this.now() });
     await this.store.put(card);
+    this.ui.changed?.();
     return { status: "stored", row: card.rows.at(-1).id };
   }
 

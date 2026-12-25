@@ -12,14 +12,15 @@ const D = { hc: "0.1", purpose: "Estimate labour cost", wants: [{ field: "device
 const RID = "q7Hc2mX0bR4tLw9eKpZ1aQ";
 const SITE = "https://repair.example";
 
-test("HC-8 wants start selected, optional unselected, locked shown greyed and not selectable", async () => {
+test("HC-8 nothing starts selected, wants and optional are only labelled, locked shown greyed and not selectable", async () => {
   const c = await demoCard({ canary: CANARY });
   const v = consentView(c, D);
   const by = Object.fromEntries(v.rows.map(r => [r.field, r]));
   assert.deepEqual(Object.keys(by).sort(), ["contact", "device", "fault", "tried"]);
-  assert.equal(by.device.selected, true); assert.equal(by.fault.selected, true);
-  assert.equal(by.tried.selected, false); assert.equal(by.tried.selectable, true);
-  assert.equal(by.contact.lock, true); assert.equal(by.contact.selectable, false); assert.equal(by.contact.selected, false);
+  assert.equal(v.rows.some(r => r.selected), false, "the view gives the dialog nothing to tick in advance (SPEC 0.1.6)");
+  assert.equal(by.device.inWants, true); assert.equal(by.fault.inWants, true); assert.equal(by.device.selectable, true);
+  assert.equal(by.tried.inWants, false); assert.equal(by.tried.inOptional, true); assert.equal(by.tried.selectable, true);
+  assert.equal(by.contact.lock, true); assert.equal(by.contact.selectable, false);
   assert.equal(v.rows.some(r => r.field === "goal" || r.field === "place"), false, "rows outside the descriptor are not shown");
 });
 
@@ -55,7 +56,7 @@ test("HC-11 model proposals: locked, unknown and deleted ids dropped and listed;
   const v = consentView(c, D, { proposed: [contact, "r42", "r4", "r3"] });
   assert.deepEqual(v.dropped.map(d => d.reason).sort(), ["deleted", "locked", "unknown"]);
   const r3 = v.rows.find(r => r.id === "r3");
-  assert.equal(r3.proposed, true); assert.equal(r3.selected, false, "a proposal does not select an optional row");
+  assert.equal(r3.proposed, true); assert.ok(!r3.selected, "a proposal does not select a row");
   assert.deepEqual(parseProposal("please send r1, r3 and also the contact line r5"), ["r1", "r3", "r5"]);
   assert.deepEqual(parseProposal(["r2", "r2", "x"]), ["r2"]);
 });

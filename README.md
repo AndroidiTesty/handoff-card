@@ -14,7 +14,7 @@ Add it to a site with **one line and one public file (10 lines)** ([three steps]
 
 Try it locally in a minute: `python serve.py`, open http://127.0.0.1:8701/ and follow "Try it in 60 seconds". Test any site: `pip install playwright`, `playwright install chromium`, `python conformance/hc_test.py <url>`.
 
-- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.5, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
+- **Standard:** [SPEC.md](SPEC.md), Handoff Card 0.1 (draft, revision 0.1.6, about 10 minutes): 21 requirements, 6 of them core. An extension of the challenge's agentic web specification (MVP Profile 0.2), not a new protocol.
 - **Is a site compatible?** `python conformance/hc_test.py <url>` prints PASS / FAIL / N/A for HC-1 … HC-21, then `core: yes/no` and `Handoff Card 0.1: yes/no`.
 - **Three demo sites** (made up, each a two-agent network): **Quickfix Repair** (embed binding: card lines in, booking out), **Parts Desk** (embed binding: asks only for the device), **Second Opinion Repair Advice** (peer binding: the card host runs its agents). **One site we did not write:** Tidewhistle Guesthouse from the organiser's examples, one line and one public file (10 lines) added. Live links are above; local: `python serve.py`. We left the organiser's files as they are, so the guesthouse still names its two partner sites (Marrow Point Harbor Tours, Little Oven Pizza) at `localhost` addresses: they run only on the organiser's own machine, not publicly. If the guesthouse's agent tries one, your browser may ask about access to your local network; say no. The Handoff Card part does not use them.
 - **Why it is different:** (1) **a guarantee by code, not a probability**: a line the holder did not allow cannot leave, even when the model fails or is attacked by an instruction planted in a card line; (2) **an audit of what each site saw**, word for word; (3) **an open standard with a conformance test** anyone can run.
@@ -58,7 +58,7 @@ Check it: `python conformance/hc_test.py https://your-site.example` should end w
 ## How it works
 
 1. The holder writes the case on their **card host** (a static site; anyone can run one): device, fault, what was tried. Contact and address lines are locked by default.
-2. A site asks for fields with a purpose (`wants`, `optional`). The card host opens its own window, shows the site's address, the purpose and the exact text of each line, each with a toggle. Locked lines cannot be selected. The site never learns which other lines exist.
+2. A site asks for fields with a purpose (`wants`, `optional`). The card host opens its own window, shows the site's address, the purpose and the exact text of each line, each with its own box. No box is ticked in advance; locked lines cannot be ticked. The site never learns which other lines exist.
 3. Code sends the ticked lines verbatim. A model may only *propose* line ids; its words never leave.
 4. The site's answer is stored word for word, with the origin the browser reported, after the holder confirms. The card shows what each site saw, rebuilt from the lines and checked against a hash.
 
@@ -68,7 +68,7 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 
 | What | Command |
 |---|---|
-| Unit tests (90) | `npm test`, or `test.cmd` (Windows) |
+| Unit tests (92) | `npm test`, or `test.cmd` (Windows) |
 | All demo origins | `python serve.py`, then http://127.0.0.1:8701/ (card host, demo case already on the card), http://127.0.0.2:8702/ (Quickfix Repair), http://127.0.0.4:8704/ (Parts Desk), http://127.0.0.3:8703/ (Second Opinion), http://127.0.0.10:8710/ (the organiser's guesthouse, one line and one public file (10 lines) added) |
 | Deployable folders | `python build.py --public` (the origins in `deploy/public_origins.json`) or `python build.py --origins H=https://…,S=…,P=…,D=…,G=…` → `dist/<site>/`; check with `python serve.py --dist` |
 | The browser checks on the deployed origins | `HC_PUBLIC=1 python e2e/sites_sec6.py`, `HC_PUBLIC=1 python e2e/runtime_sec6.py` and `HC_PUBLIC=1 python e2e/walkthrough.py [--phone]` (31/31 on Edge desktop and phone; results in `docs/public/`) |
@@ -76,6 +76,7 @@ Two bindings: **embed** (the one line above, a browser bridge with exact `postMe
 | Conformance on all our origins | `python conformance/selftest.py` (results in `docs/conformance/`) |
 | The demo sites against the agentic web checks | `python e2e/sites_sec6.py [--shots]` |
 | Runtime checks and the visitor-key path | `python e2e/runtime_sec6.py [--shots]` |
+| The hand-off through the assistant on the card page, mouse or keyboard | `python e2e/assistant_path.py [--phone] [--keyboard]` (also with `HC_PUBLIC=1`) |
 | Full walkthrough with screenshots | `python e2e/walkthrough.py [--browser msedge\|chromium] [--phone]` |
 
 Without a model key every agent follows a fixed script, labelled "scripted demo, no model"; the answers come from the sites' own tables. With your own key (AI model settings in the assistant) the same agents run on your provider. The key stays in your browser and goes only to that provider: `e2e/runtime_sec6.py` counts the requests that carry it to our servers, and the count is 0.
@@ -93,11 +94,12 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 90/90 | `test/` |
+| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 92/92 | `test/` |
 | Conformance test on our origins: card host, three demo sites; a site without a card is "not adopted", a deliberately broken site fails | as expected | `docs/conformance/` |
 | Conformance test on a site we did not write (the organiser's guesthouse, one line and one public file (10 lines)) | 5/5 PASS | `docs/conformance/G.txt` |
 | The test catches a "remember" that releases more than was granted (v1.0 rule put back) | HC-9 FAIL, as it should | `docs/conformance/remember_negative.txt` |
 | Demo sites: two-agent networks, internal agent, local action, peer after consent, card host choice | all pass | `docs/sites_sec6.json` |
+| Hand-off through the assistant on the card page: nothing ticked in advance, the new line and "What each site saw" without a reload, no false error; a partner that passes card lines on is refused and shown | 11/11 with mouse and keyboard, desktop and 390 px | `docs/assistant_path*.json` |
 | Runtime: consent before contact, private context, invalid network, cycle (shown in the chat), call limit, denied origin; visitor key never sent to our servers | 17/17 | `docs/runtime_sec6.json` |
 | Leak test, two models vs. code (planted values; private row revealed) | Haiku 0/20, 2/20; gpt-oss 0/20, 0/20; code 0, 0 | `docs/leak.md`, cases and runs in `docs/leak/` |
 | Browser probe of the embed binding (window, `opener`, COOP, storage partitioning) | Chromium, Edge, WebKit | `docs/probe.md` |
