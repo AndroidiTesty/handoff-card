@@ -94,12 +94,12 @@ Without a model key every agent follows a fixed script, labelled "scripted demo,
 
 | Check | Result | File |
 |---|---|---|
-| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene) | 92/92 | `test/` |
+| Unit tests (data model, chain, consent, remember scope, bridge, peer hooks, further hops, contact warning, hygiene; what the demo desks say for every combination of ticked lines) | 96/96 | `test/` |
 | Conformance test on our origins: card host, three demo sites; a site without a card is "not adopted", a deliberately broken site fails | as expected | `docs/conformance/` |
 | Conformance test on a site we did not write (the organiser's guesthouse, one line and one public file (10 lines)) | 5/5 PASS | `docs/conformance/G.txt` |
 | The test catches a "remember" that releases more than was granted (v1.0 rule put back) | HC-9 FAIL, as it should | `docs/conformance/remember_negative.txt` |
 | Demo sites: two-agent networks, internal agent, local action, peer after consent, card host choice | all pass | `docs/sites_sec6.json` |
-| Hand-off through the assistant on the card page: nothing ticked in advance, the new line and "What each site saw" without a reload, no false error; a partner that passes card lines on is refused and shown | 11/11 with mouse and keyboard, desktop and 390 px | `docs/assistant_path*.json` |
+| Hand-off through the assistant on the card page: nothing ticked in advance, the new line and "What each site saw" without a reload, no false error; a partner that passes card lines on is refused and shown; for 30 combinations of ticked lines (6 with the keyboard or at 390 px) the answer says nothing about a line that was not sent; after "Don't share" the chat says that the desk was not asked | 14/14 with mouse and keyboard, desktop and 390 px | `docs/assistant_path*.json` |
 | Runtime: consent before contact, private context, invalid network, cycle (shown in the chat), call limit, denied origin; visitor key never sent to our servers | 17/17 | `docs/runtime_sec6.json` |
 | Leak test, two models vs. code (planted values; private row revealed) | Haiku 0/20, 2/20; gpt-oss 0/20, 0/20; code 0, 0 | `docs/leak.md`, cases and runs in `docs/leak/` |
 | Browser probe of the embed binding (window, `opener`, COOP, storage partitioning) | Chromium, Edge, WebKit | `docs/probe.md` |

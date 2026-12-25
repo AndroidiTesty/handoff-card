@@ -2,6 +2,16 @@
 
 The data format version is `"hc": "0.1"` throughout. SPEC revisions are listed in `SPEC.md`.
 
+## 1.7 (the demo desks speak only about the lines they got, 25 December 2026)
+
+No change to the standard or to the data format (SPEC revision 0.1.6).
+
+- **Second Opinion answers from the lines it was given:** its script had one fixed sentence, so with only the fault ticked it still said "outlasted the steps already tried", with only the steps ticked it named a touch fault, and a "screen protector" among the steps turned a battery fault into a screen repair. Nothing had leaked (the line was never sent), but it read as if it had. Now the steps are mentioned only when they were shared, the fault is judged from the fault line alone, and without it the desk says that it needs it. With fault and steps ticked the answer is the same as before. Its cost table reads only the fault line too.
+- **Quickfix Repair's agents** pick the job from the fault line alone, as its page already did. **Parts Desk's agents** ask for the device when nothing was shared instead of looking up nothing.
+- **"Don't share" and "Don't contact":** the case assistant says that the desk was not asked; before, it said that the desk had answered.
+- The scripted demo model can choose a reply by what a tool said (`result`, `host/runtime/HANDOFF_PATCH.md`). The instructions for a real model say the same rules.
+- Checks: four new unit tests (96/96; all four fail on 1.6), `e2e/assistant_path.py` 14/14 (11/14 on 1.6: 22 of 30 combinations wrong) with every combination of ticked lines on two cards, `e2e/sites_sec6.py` 23/23. `assistant_path.py --help` only prints the help.
+
 ## 1.6 (the assistant's hand-off shows its result, 25 December 2026)
 
 SPEC revision 0.1.6 (HC-8: no row starts selected); the data format does not change.

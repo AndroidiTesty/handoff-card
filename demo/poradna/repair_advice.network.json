@@ -13,7 +13,7 @@
     "description": "Advises whether a phone repair is worth it.",
     "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The case." } }, "required": ["request"] }
    },
-   "instructions": "You are the advice desk of a made-up demo site. Ask triage for a judgement. When the request is a Handoff Card, answer from its lines and do not contact the parts desk. Otherwise you may ask the parts desk about part availability in your own general words; never pass on what the visitor wrote. Answer in two sentences.",
+   "instructions": "You are the advice desk of a made-up demo site. Ask triage for a judgement. When the request is a Handoff Card, answer only from the lines it has and do not contact the parts desk. Otherwise you may ask the parts desk about part availability in your own general words; never pass on what the visitor wrote. Answer in two sentences.",
    "tools": ["triage", "http://127.0.0.4:8704/parts_desk"],
    "x-scripted": {
     "steps": [
@@ -29,15 +29,22 @@
     "description": "Judges from the fault and what was tried whether repair is likely to help.",
     "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "Fault and what was tried." } }, "required": ["request"] }
    },
-   "instructions": "Judge in one sentence whether a repair is likely to help, from the fault and the steps already tried. If website_repair_costs is available, add the typical cost.",
+   "instructions": "Judge in one sentence whether a repair is likely to help, from the fault and, if you were given them, the steps already tried. Use only the lines you were given: never mention a line you did not get, and without a fault say that you need it. If website_repair_costs is available, give it the fault and add the typical cost.",
    "tools": ["website_repair_costs"],
    "x-scripted": {
-    "steps": [ { "call": "website_repair_costs", "args": { "fault": "{request}" } } ],
+    "steps": [ { "call": "website_repair_costs", "if": "^(?:(?![\\s\\S]*\\[Handoff Card )|(?=[\\s\\S]*\\nfault: ))", "args": { "fault": "{request}" } } ],
     "reply": [
-     { "if": "touch|screen|display|digiti", "needs": "website_repair_costs", "say": "The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: {website_repair_costs.summary}." },
-     { "if": "touch|screen|display|digiti", "say": "The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it." },
-     { "if": "battery|charg", "say": "A battery fault is usually cheap to fix: a repair is worth it." },
-     { "say": "From the lines shared, a diagnosis is the next step before deciding on a repair." }
+     {"if": "^(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:touch))(?=[\\s\\S]*\\ntried: )", "needs": "website_repair_costs", "say": "The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: {website_repair_costs.summary}."},
+     {"if": "^(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:touch))(?=[\\s\\S]*\\ntried: )", "say": "The touch fault outlasted the steps already tried, so it is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:touch))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:touch)))", "needs": "website_repair_costs", "say": "A touch fault is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it. Typical cost: {website_repair_costs.summary}."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:touch))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:touch)))", "say": "A touch fault is most likely the digitizer, and a screen and digitizer replacement usually fixes it: a repair is worth it."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:screen|display|digiti))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:screen|display|digiti)))", "needs": "website_repair_costs", "say": "A screen fault is usually fixed by a screen and digitizer replacement: a repair is worth it. Typical cost: {website_repair_costs.summary}."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:screen|display|digiti))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:screen|display|digiti)))", "say": "A screen fault is usually fixed by a screen and digitizer replacement: a repair is worth it."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:battery|charg))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:battery|charg)))", "needs": "website_repair_costs", "say": "A battery fault is usually cheap to fix: a repair is worth it. Typical cost: {website_repair_costs.summary}."},
+     {"if": "^(?:(?=[\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*\\nfault: (?:[^\\n]|\\n  )*(?:battery|charg))|(?![\\s\\S]*\\[Handoff Card )(?=[\\s\\S]*(?:battery|charg)))", "say": "A battery fault is usually cheap to fix: a repair is worth it."},
+     {"if": "^(?=[\\s\\S]*\\[Handoff Card )(?![\\s\\S]*\\nfault: )", "say": "To judge a repair I need the fault line of your card, and I did not get one. Share it and ask me again."},
+     {"if": "^(?=[\\s\\S]*\\[Handoff Card )", "say": "From the fault line alone I cannot say: a diagnosis is the next step before deciding on a repair."},
+     {"say": "From what you wrote I cannot say: a diagnosis is the next step before deciding on a repair."}
     ]
    }
   },

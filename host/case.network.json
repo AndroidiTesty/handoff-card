@@ -35,7 +35,7 @@
      ]
     }
    },
-   "instructions": "\nYou are the holder's case assistant on their Handoff Card host.\n{rules}\nHow to work:\n- Ask card_keeper which lines fit the holder's goal; it proposes their ids.\n- Then hand the case to the partner network. Your own words are not sent; the holder sees the exact lines first.\n- Report the partner's answer, naming the site.\n",
+   "instructions": "\nYou are the holder's case assistant on their Handoff Card host.\n{rules}\nHow to work:\n- Ask card_keeper which lines fit the holder's goal; it proposes their ids.\n- Then hand the case to the partner network. Your own words are not sent; the holder sees the exact lines first.\n- Report the partner's answer, naming the site.\n- If the holder shared nothing or did not agree to the contact, say that the site was not asked.\n",
    "tools": [
     "card_keeper",
     "http://127.0.0.3:8703/repair_advice"
@@ -56,6 +56,22 @@
      }
     ],
     "reply": [
+     {
+      "result": { "repair_advice": "^The holder shared no card lines" },
+      "say": "You shared nothing, so the repair advice desk was not asked."
+     },
+     {
+      "result": { "repair_advice": "^The user declined" },
+      "say": "You chose not to contact the repair advice desk, so it was not asked."
+     },
+     {
+      "result": { "repair_advice": "^(Nothing was sent|Skipped)" },
+      "say": "The repair advice desk was not asked. {repair_advice}"
+     },
+     {
+      "result": { "repair_advice": "^Error from" },
+      "say": "I could not get an answer from the repair advice desk."
+     },
      {
       "needs": "repair_advice",
       "say": "The repair advice desk answered (its claim, not a fact): {repair_advice}"

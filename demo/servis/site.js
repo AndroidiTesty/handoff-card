@@ -10,7 +10,7 @@
     var job = /touch|screen|display|digiti/.test(fault) ? ["Screen and digitizer replacement", 89, "45 minutes"]
             : /battery|charg/.test(fault) ? ["Battery replacement", 49, "30 minutes"]
             : ["Diagnosis", 19, "20 minutes"];
-    var tried = by.tried ? " You already tried: " + by.tried.join("; ") + ", so we skip those checks." : "";
+    var tried = by.tried ? " You already tried: " + by.tried.join("; ").replace(/[.\s]+$/, "") + ", so we skip those checks." : "";
     return "Quickfix Repair estimate for " + device + ": " + job[0] + ", labour " + job[1] + " USD" +
       ", about " + job[2] + ". Next free slot: Monday 10:00." + tried + " Parts are quoted separately.";
   }

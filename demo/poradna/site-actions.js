@@ -7,6 +7,11 @@ const COSTS = [
   [/touch|screen|display|digiti/i, "screen and digitizer replacement: 120 to 160 USD in a typical shop, parts and labour"],
   [/battery|charg/i, "battery replacement: 50 to 80 USD, parts and labour"],
 ];
+/** The fault to price: from a Handoff Card only its fault lines (never what was tried or the device), else the whole text. */
+export function faultOf(text) {
+  const t = String(text || "");
+  return t.includes("[Handoff Card ") ? [...t.matchAll(/\nfault: ((?:[^\n]|\n {2})*)/g)].map(m => m[1]).join("\n") : t;
+}
 export function registerActions(actions) {
   actions.register({
     name: "repair_costs",
@@ -16,7 +21,7 @@ export function registerActions(actions) {
     callerOrigins: inBridge ? ["*"] : [],
     inputSchema: { type: "object", properties: { fault: { type: "string", maxLength: 4000 } }, required: ["fault"], additionalProperties: false },
     execute: async args => {
-      const hit = COSTS.find(([re]) => re.test(String(args.fault || "")));
+      const hit = COSTS.find(([re]) => re.test(faultOf(args.fault)));
       return { summary: hit ? hit[1] : "no typical range for this fault; a diagnosis comes first" };
     },
   });

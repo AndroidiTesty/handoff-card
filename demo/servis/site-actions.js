@@ -7,9 +7,17 @@ const BOOK = "quickfix.bookings";
 const load = () => { try { return JSON.parse(localStorage.getItem(BOOK) || "{}"); } catch { return {}; } };
 const save = b => { try { localStorage.setItem(BOOK, JSON.stringify(b)); } catch {} };
 
-/** Job, labour price and time from the case text (device, fault, tried lines). */
+/** The fault from the case text: only the fault lines when the text has card lines (a "screen protector" among the tried steps is not a screen fault), else the whole text. */
+export function faultOf(caseText) {
+  const t = String(caseText || "");
+  if (/"field"\s*:/.test(t)) return [...t.matchAll(/"field"\s*:\s*"fault"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map(m => m[1]).join("\n");
+  const parts = t.split(/(?:^|[\n;:.]\s*)(device|fault|tried): /);
+  if (parts.length < 3) return t;
+  return parts.filter((_, i) => i % 2 === 0 && parts[i - 1] === "fault").join("\n");
+}
+/** Job, labour price and time from the fault. */
 export function jobFor(caseText) {
-  const t = String(caseText || "").toLowerCase();
+  const t = faultOf(caseText).toLowerCase();
   if (/touch|screen|display|digiti/.test(t)) return { job: "Screen and digitizer replacement", labour_usd: 89, minutes: 45 };
   if (/battery|charg/.test(t)) return { job: "Battery replacement", labour_usd: 49, minutes: 30 };
   return { job: "Diagnosis", labour_usd: 19, minutes: 20 };

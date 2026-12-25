@@ -140,6 +140,27 @@ def main():
             check("S: answer offered to the card is the read-back booking, word for word", appended.startswith("Quickfix Repair booking QF-") and appended in bot, appended)
             shot(s, "s2_booked.png")
 
+            # ---- S: only the steps tried are shared ("screen protector removed"): no fault, so no screen job
+            s3 = ctx.new_page()
+            s3.goto(S + "/")
+            ask(s3, "Book a technician for my phone.")
+            s3.wait_for_function("document.querySelector('.handoff-card [role=status]').textContent.includes('Press')", timeout=20000)
+            with ctx.expect_page() as pi:
+                s3.click(".handoff-card button")
+            br3 = pi.value
+            br3.wait_for_selector("#hc-share")
+            br3.check("input[data-row=r3]")
+            br3.click("#hc-share")
+            s3.wait_for_selector("dialog[open] pre", timeout=20000)
+            s3.click("dialog[open] button:has-text('Confirm actions')")
+            br3.wait_for_selector("#hc-add", timeout=20000)
+            only = br3.inner_text("#hc-answer")
+            br3.click("#hc-skip")
+            check("S: without the fault line the booking is a diagnosis for 'your phone', not a job guessed from what was tried",
+                  "Diagnosis for your phone" in only and "Screen" not in only and "Acme" not in only, only)
+            br3.close()
+            s3.close()
+
             # ---- S: the holder chooses another card host (SPEC §7.2 "MUST let the holder enter another")
             s2 = ctx.new_page()
             s2.goto(S + "/")
@@ -190,6 +211,23 @@ def main():
             check("D: answer from the site's catalogue (local action read_catalog), saved to the card",
                   "AP7-SCR-01" in bot and "3 in stock" in bot and "your card says: stored" in bot, bot[:300])
             shot(d, "d1_parts.png")
+
+            # ---- D: nothing shared: it says so and asks for the device
+            d2 = ctx.new_page()
+            d2.goto(D + "/")
+            ask(d2, "Are parts for my phone in stock?")
+            d2.wait_for_function("document.querySelector('.handoff-card [role=status]').textContent.includes('Press')", timeout=20000)
+            with ctx.expect_page() as pi:
+                d2.click(".handoff-card button")
+            br = pi.value
+            br.wait_for_selector("#hc-share")
+            br.click("#hc-decline")
+            d2.wait_for_function("[...document.querySelectorAll('.ns-msg.bot')].some(m => /device|save/.test(m.textContent) && !/demo parts/.test(m.textContent))", timeout=30000)
+            d2.wait_for_timeout(800)
+            bot = last_bot(d2)
+            check("D: after 'Don't share' it asks for the device and does not claim to have saved or looked up anything",
+                  "You shared no card line" in bot and "offered to save" not in bot, bot[:300])
+            d2.close()
 
             # ---- P: its own page; triage + local repair_costs; D loaded from a second origin after consent
             mark = len(outgoing)

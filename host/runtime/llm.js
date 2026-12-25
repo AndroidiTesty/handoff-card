@@ -48,9 +48,10 @@ export function browserMockCompletion(messages = [], tools = []) {
 
 // Handoff Card (HANDOFF_PATCH.md): a scripted demo model for runs without a model. An
 // agent may carry "x-scripted" in its network file: { steps: [{ call, args, if }], reply:
-// [{ if, needs, say }] }. Steps call tools in order (a step whose tool this agent does not have,
+// [{ if, needs, result, say }] }. Steps call tools in order (a step whose tool this agent does not have,
 // or whose `if` does not match the request, is skipped); then the first reply whose `if`
-// matches the request (and whose `needs` tools have answered) is said. Templates: {request}, {tool} (that tool's result text) and
+// matches the request (and whose `needs` tools have answered, and whose `result` patterns,
+// { tool: regex }, match what those tools said) is said. Templates: {request}, {tool} (that tool's result text) and
 // {tool.key} (a member found in that tool's JSON result); "|lines" prints [{field, text}] as lines. Used only with browser://mock;
 // a real model never sees it. Returns null when there is no script, so the plain mock runs.
 function scriptedText(value) {
@@ -108,7 +109,8 @@ export function scriptedCompletion(script, messages = [], tools = []) {
     };
   }
   const needs = (r) => [].concat(r.needs || []).every((t) => Object.hasOwn(results, t));
-  const rule = (script.reply || []).find((r) => r && typeof r.say === "string" && scriptedMatch(r, request) && needs(r));
+  const said = (r) => Object.entries(r.result || {}).every(([t, re]) => Object.hasOwn(results, t) && scriptedMatch({ if: re }, scriptedFill(`{${t}}`, request, results)));
+  const rule = (script.reply || []).find((r) => r && typeof r.say === "string" && scriptedMatch(r, request) && needs(r) && said(r));
   if (!rule) return null;
   return { content: scriptedFill(rule.say, request, results).trim(), toolCalls: [], finishReason: "stop", usage: null, model: "neuro-san-mock-browser", scripted: true };
 }

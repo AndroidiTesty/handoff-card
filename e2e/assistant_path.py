@@ -8,15 +8,24 @@ no reload between the answer and the card, mouse or keyboard, desktop or phone.
          file is changed on its way to the browser): refused, shown, the other site not contacted
   hop B  one that asks the other site a question without card lines: the visitor is asked in the
          chat and can answer there (the hand-off window does not cover it)
+  lines  every combination of ticked lines, on the demo card and on one with a battery fault: the
+         answer says nothing about a line that was not sent, and without the fault it asks for it
+         (with --phone or --keyboard: only the fault, only what was tried, both)
+  no     "Don't share" and "Don't contact": the chat says that the desk was not asked
 
   python e2e/assistant_path.py [--browser msedge|chromium] [--phone] [--keyboard] [--shots DIR] [--no-write]
 Prints JSON; exit 0 only if every check passes. Result in docs/assistant_path*.json.
+Set HC_PUBLIC=1 to run on the deployed origins (deploy/public_origins.json) instead of local ones.
 """
-import json, sys, time
+import json, re, sys, time
+from itertools import combinations
 from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and ({"-h", "--help"} & set(sys.argv[1:])):  # before anything starts or is written
+    print(__doc__.strip())
+    sys.exit(0)
 sys.path.insert(0, str(ROOT / "probe"))
 from run_probe import REAL  # noqa: E402
 sys.path.insert(0, str(ROOT))
@@ -174,6 +183,96 @@ def hop_without_lines(b, opts):
     ctx.close()
 
 
+BATTERY = "The battery is empty after one hour."
+
+
+def unsent(answer, sent):
+    """What the desk's answer says about the case that is not in the lines it got ({field: text})."""
+    bad = []
+    if "tried" not in sent and re.search(r"\b(already|tried|outlasted|skip)", answer, re.I):
+        bad.append("what was tried")
+    fault = sent.get("fault", "")
+    if re.search(r"touch|screen|digiti|display", answer, re.I) and not re.search(r"touch|screen|display", fault, re.I):
+        bad.append("a touch or screen fault")
+    if re.search(r"batter|charg", answer, re.I) and not re.search(r"batter|charg", fault, re.I):
+        bad.append("a battery fault")
+    if "fault" not in sent and not re.search(r"need the fault", answer):
+        bad.append("(does not ask for the fault it needs)")
+    return bad
+
+
+def lines(b, opts):
+    bad, n, words = [], 0, {}
+    for case in ("touch", "battery"):
+        ctx = b.new_context(**opts)
+        page = ctx.new_page()
+        page.on("dialog", lambda d: d.accept())
+        page.goto(H + "/")
+        page.wait_for_selector("#rows tbody tr")
+        assert soon(page, "() => window.__hcAssistant !== undefined", ms=20000), "the assistant did not start"
+        n_case = n
+        if case == "battery":
+            page.click("[data-del=r2]")
+            page.select_option("#add-field", "fault")
+            page.fill("#add-text", BATTERY)
+            page.click("#add-form button[type=submit]")
+            page.wait_for_selector("#rows tr[data-row=r8]")
+        todo = [c for k in range(1, 5) for c in combinations(("device", "fault", "tried", "goal"), k)]
+        if PHONE or KEYBOARD:
+            todo = [("fault",), ("tried",), ("fault", "tried")]
+        for want in todo:
+            if n > n_case:  # a fresh conversation in the same page: 30 reloads use up a small computer's local connections
+                page.click("button:has-text('New chat')")
+            page.fill("#ns-input", ASK)
+            page.click("#ns-send")
+            page.click("#hc-contact-allow")
+            try:
+                page.wait_for_selector("#hc-share", timeout=20000)
+            except PWTimeout:
+                shot(page, "x_no_window")
+                raise AssertionError(f"no consent window for {case} {want}: {page.inner_text('#hc-box')[:200]} | {page.inner_text('#errors')[:200]} | {page.locator('.ns-msg.bot').last.inner_text()[:200]}")
+            offered = page.eval_on_selector_all("input[data-row]", "els => els.filter(e => !e.disabled).map(e => e.dataset.row)")
+            card = {r: page.evaluate("r => { const t = document.querySelector(`#rows tr[data-row=${r}]`); return [t.children[1].textContent.trim(), t.querySelector('.text').textContent]; }", r) for r in offered}
+            sent = {f: t for f, t in card.values() if f in want}
+            assert len(sent) == len(want), (want, card)
+            for r, (f, _) in card.items():
+                if f in want:
+                    page.check(f"input[data-row={r}]")
+            page.click("#hc-share")
+            page.wait_for_selector("#hc-add", timeout=30000)
+            answer = page.inner_text("#hc-answer")
+            n += 1
+            words[f"{case}: {' + '.join(want)}"] = answer
+            found = unsent(answer, sent)
+            if found:
+                bad.append({"card": case, "sent": list(want), "says": found, "answer": answer})
+                shot(page, f"8_{case}_{'_'.join(want)}")
+            page.click("#hc-skip")
+            soon(page, "() => [...document.querySelectorAll('.ns-msg.bot')].some(m => m.textContent.includes('answered (its claim'))", ms=15000)  # finished
+        ctx.close()
+    check("whatever is ticked, the answer says nothing about a line the desk did not get, and asks for the fault when it is missing", n and not bad, {"combinations": n, "wrong": bad} if bad else {"combinations": n, "answers": words})
+
+
+def said_no(b, opts):
+    for name, sel, first in (("'Don't share'", "#hc-decline", True), ("'Don't contact'", "#hc-contact-decline", False)):
+        ctx = b.new_context(**opts)
+        page = ctx.new_page()
+        page.goto(H + "/")
+        page.wait_for_selector("#rows tbody tr")
+        assert soon(page, "() => window.__hcAssistant !== undefined", ms=20000), "the assistant did not start"
+        page.fill("#ns-input", ASK)
+        page.click("#ns-send")
+        if first:
+            press(page, "#hc-contact-allow")
+        press(page, sel)
+        soon(page, "() => [...document.querySelectorAll('.ns-msg.bot')].some(m => /desk/.test(m.textContent) && !/Contacting|Loading/.test(m.textContent))", ms=15000)
+        page.wait_for_timeout(500)
+        bot = page.locator(".ns-msg.bot").last.inner_text()
+        shot(page, "9_not_shared" if first else "9_not_contacted")
+        check(f"after {name} the chat says that the desk was not asked, not that it answered", "was not asked" in bot and "answered" not in bot, bot[:300])
+        ctx.close()
+
+
 def main():
     browser_name = sys.argv[sys.argv.index("--browser") + 1] if "--browser" in sys.argv else "msedge"
     servers = serve.start(list("HPD"))
@@ -187,7 +286,7 @@ def main():
                 opts = pw.devices["Pixel 7"] if PHONE else {"viewport": {"width": 1366, "height": 900}}
                 if PHONE:
                     opts = {**opts, "viewport": {"width": 390, "height": 844}}
-                for part in (path, hop_with_lines, hop_without_lines):
+                for part in (path, hop_with_lines, hop_without_lines, lines, said_no):
                     try:
                         part(b, opts)
                     except Exception as e:  # noqa: BLE001

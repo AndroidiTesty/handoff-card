@@ -21,6 +21,7 @@
      { "call": "website_handoff_append", "args": { "text": "{catalog_clerk}", "tool": "read_catalog" } }
     ],
     "reply": [
+     { "result": { "website_handoff_request": "\"status\"\\s*:\\s*\"none\"", "catalog_clerk": "no parts listed" }, "say": "You shared no card line, so I have no device to look up. Name the device here, or share its line." },
      { "needs": "website_handoff_append", "say": "{catalog_clerk} I offered to save this to your Handoff Card (your card says: {website_handoff_append.result.status})." },
      { "say": "{catalog_clerk}" }
     ]
