@@ -1,6 +1,5 @@
-  · requesting site checks done
 Handoff Card 0.1 conformance test · https://handoff-quickfix.pages.dev
-roles: requesting site · browser chromium 153.0.8010.12 with REAL flags (popup blocking and storage partitioning on)
+roles: requesting site · browser msedge 159.0.4402.78 with REAL flags (popup blocking and storage partitioning on)
 HC-1   N/A  Row has all required members — role not tested (CH)
 HC-2   N/A  sha256 correct; append-only; deletion keeps hash; prev chain — role not tested (CH)
 HC-3   N/A  Site provenance from browser/runtime, not payload — role not tested (CH, RT)
@@ -8,7 +7,7 @@ HC-4 * N/A  Locked rows never leave; lock changes only in card UI — role not t
 HC-5 * N/A  Disclosure log and "what each site saw" — role not tested (CH)
 HC-6   PASS Request has purpose; shown with origin before release — descriptor "Estimate labour cost and a repair slot f" valid; descriptor "Book a technician for a phone repair" valid; manifest descriptor of repair_desk valid; the page's one-line descriptor has a purpose and wants; the page's request is declared in /.well-known/handoff-card.json; card host showed this site's origin and purpose before release
 HC-7   N/A  No field enumeration; decline and none look the same — role not tested (CH)
-HC-8   N/A  Per-row consent with exact text; locked not selectable — role not tested (CH, RT)
+HC-8   N/A  Per-row consent with exact text; nothing preselected; locked not selectable — role not tested (CH, RT)
 HC-9 * N/A  Grant is per request and destination — role not tested (CH, RT)
 HC-10* N/A  Outgoing request assembled by code from granted rows only — role not tested (CH, RT)
 HC-11  N/A  Model proposes ids only; its words never leave — role not tested (CH, RT)

@@ -11,6 +11,7 @@ SPEC revision 0.1.6 (HC-8: no row starts selected); the data format does not cha
 - **The consent window opens with nothing ticked (HC-8):** the holder ticks every line, the ones the site wants included. "Share" with nothing ticked says so and sends nothing. `hc_test.py` now fails a card host that ticks lines in advance.
 - **A partner's own question to another site** can be answered: the hand-off window closes so that it no longer covers the question in the chat (met only with a real model).
 - New browser check `e2e/assistant_path.py` (mouse, keyboard, 390 px); on 1.5 it fails, on 1.6 it passes. Two new unit tests (92/92).
+- Deployed on the five public origins (Cloudflare Pages) and checked there: `e2e/assistant_path.py` 11/11 with mouse and keyboard, desktop and 390 px, hc_test "Handoff Card 0.1: yes" on all five, walkthrough 31/31 on Edge desktop and phone, sites 21/21, runtime 17/17 (`docs/public/`); the organiser's checker `--scripted-only`: Result PASS on all five.
 
 ## After 1.5 (on main and deployed 23 December 2026, no own tag; part of 1.6)
 

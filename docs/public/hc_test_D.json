@@ -4,7 +4,7 @@
  "roles": [
   "RS"
  ],
- "browser": "chromium 153.0.8010.12",
+ "browser": "msedge 159.0.4402.78",
  "real_flags": true,
  "core": true,
  "conforms": true,
@@ -62,7 +62,7 @@
    "hc": 8,
    "status": "N/A",
    "core": false,
-   "title": "Per-row consent with exact text; locked not selectable",
+   "title": "Per-row consent with exact text; nothing preselected; locked not selectable",
    "reason": "role not tested (CH, RT)"
   },
   {
