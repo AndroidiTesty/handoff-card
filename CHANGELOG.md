@@ -11,6 +11,7 @@ No change to the standard or to the data format (SPEC revision 0.1.6).
 - **"Don't share" and "Don't contact":** the case assistant says that the desk was not asked; before, it said that the desk had answered.
 - The scripted demo model can choose a reply by what a tool said (`result`, `host/runtime/HANDOFF_PATCH.md`). The instructions for a real model say the same rules.
 - Checks: four new unit tests (96/96; all four fail on 1.6), `e2e/assistant_path.py` 14/14 (11/14 on 1.6: 22 of 30 combinations wrong) with every combination of ticked lines on two cards, `e2e/sites_sec6.py` 23/23. `assistant_path.py --help` only prints the help.
+- Deployed on the five public origins (Cloudflare Pages) and checked there: `e2e/assistant_path.py` 14/14 with mouse and keyboard, desktop and 390 px, hc_test "Handoff Card 0.1: yes" on all five, walkthrough 31/31 on Edge desktop and phone, sites 23/23, runtime 17/17 (`docs/public/`); the organiser's checker `--scripted-only`: Result PASS on all five.
 
 ## 1.6 (the assistant's hand-off shows its result, 25 December 2026)
 

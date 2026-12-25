@@ -15,12 +15,12 @@
    "ok": true,
    "detail": [
     [
-     "25. 12. 2026 13:33",
-     "2026-12-25T12:33:11Z"
+     "25. 12. 2026 14:13",
+     "2026-12-25T13:13:28Z"
     ],
     [
-     "25. 12. 2026 13:33",
-     "2026-12-25T12:33:11Z"
+     "25. 12. 2026 14:13",
+     "2026-12-25T13:13:28Z"
     ]
    ]
   },
@@ -71,11 +71,11 @@
   },
   "HC-3/HC-13 answer row verbatim, written by S": {
    "ok": true,
-   "detail": "r8\nanswer\nQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed., so we skip those checks. Parts are quoted separately.\nhttps://handoff-quickfix.pages.dev · labour_estimate25. 12. 2026 13:33\nLock\ndelete"
+   "detail": "r8\nanswer\nQuickfix Repair estimate for Acme Phone 7: Screen and digitizer replacement, labour 89 USD, about 45 minutes. Next free slot: Monday 10:00. You already tried: Restart; safe mode; screen protector removed, so we skip those checks. Parts are quoted separately.\nhttps://handoff-quickfix.pages.dev · labour_estimate25. 12. 2026 14:13\nLock\ndelete"
   },
   "HC-5 what S saw: exact text, fingerprint matches, no locked line": {
    "ok": true,
-   "detail": "https://handoff-quickfix.pages.dev\n25. 12. 2026 13:33 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches th"
+   "detail": "https://handoff-quickfix.pages.dev\n25. 12. 2026 14:13 · you shared 3 lines on its page\nPurpose, in its words: Estimate labour cost and a repair slot for a phone\ndevice: Acme Phone 7\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.\nStayed with you: goal (not shared), contact (locked), place (locked), time (not shared)\n✓ matches th"
   },
   "peer: contact consent names origin P before any card line": {
    "ok": true
@@ -90,14 +90,14 @@
   },
   "HC-10 text sent to P is the template + granted lines only (no model words, no contact)": {
    "ok": true,
-   "detail": "[Handoff Card 0.1 · request DPIQbkq2qjagWPZqCGlkRw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
+   "detail": "[Handoff Card 0.1 · request dorqtG2mMJURafJxsG-ggw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed."
   },
   "no private context handed to P": {
    "ok": true,
    "detail": [
     {
      "peerOrigin": "handoff-second-opinion.pages.dev",
-     "text": "[Handoff Card 0.1 · request DPIQbkq2qjagWPZqCGlkRw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
+     "text": "[Handoff Card 0.1 · request dorqtG2mMJURafJxsG-ggw · purpose: Advise whether a phone repair is worth it]\nfault: Touch does not respond in the bottom third of the screen.\ntried: Restart; safe mode; screen protector removed.",
      "sly": []
     }
    ]
